@@ -446,7 +446,7 @@ apt update</code></pre><button class="copybtn" type="button">コピー</button><
         <p><code>apt update</code> は問題ありません。ただしこのイメージでは<strong>カーネルを絶対にアップグレードしない</strong>でください。Debianプロジェクト自身の警告です。アップグレードでカーネルのパッケージが提示されたら、スキップしてください。</p>
 
         <h2 class="sec" id="ja-swap-docker">7. スワップ＋Docker</h2>
-        <p>メモリが2GBしかないため、重い作業の<em>前に</em>2GBのスワップファイルを追加します。メモリ不足でプロセスが死ぬ代わりに、緩やかに劣化するだけにできます。</p>
+        <p>メモリが2GBしかないため、重い作業の<em>前に</em>2GBのスワップファイルを追加します。メモリ不足でプロセスが強制終了する代わりに、動作が少し重くなる程度で踏ん張れるようになります。</p>
         <div class="codewrap"><pre><code>fallocate -l 2G /swapfile
 chmod 600 /swapfile
 mkswap /swapfile
@@ -503,7 +503,7 @@ rm /root/home-assistant.tar</code></pre><button class="copybtn" type="button">�
         <p>Matter Hubイメージ（<code>ghcr.io/riddix/home-assistant-matter-hub</code>）も、他の重い作業も同じです。一度に1つだけ、Home Assistant稼働中は重い作業をしないこと。</p>
 
         <h2 class="sec" id="ja-survival">10. 生き残りのルール</h2>
-        <p>この章はすべて、約1週間で痛い目を見て学んだことです。守ればボードにも勝ち目があります。無視すれば、我が家の11月を再演することになります。</p>
+        <p>この章はすべて、約1週間で痛い目を見て学んだことです。守ればボードにも勝ち目があります。無視すれば、我が家の11月の悲劇を繰り返すことになります。</p>
         <ul class="checklist">
           <li><strong>バックアップはその日のうちに外部へ。</strong>大切なものを作った日は、Home Assistantのバックアップ（設定 → システム → バックアップ）を取って別のマシンへコピーし、大きな変更の前にも繰り返してください。ファイルのコピーはHome Assistantを止めてから（<code>docker stop homeassistant</code> → コピー → <code>docker start homeassistant</code>）。負荷中にバックアップをコピーしただけで、我が家のボードは一度フリーズしました。壊れる前日に取ったバックアップがあったからこそ、再構築は1週間ではなく半日で済みました。</li>
           <li><strong>レコーダーの書き込みを減らす。</strong><code>configuration.yaml</code> でコミット間隔を長くし、履歴データベースがeMMCに触れる頻度を下げてから、Home Assistantを再起動します。</li>
@@ -515,7 +515,7 @@ rm /root/home-assistant.tar</code></pre><button class="copybtn" type="button">�
           <li><strong>TailscaleのDNSの罠。</strong>リモートアクセスにTailscaleを使うなら、インストール直後に <code>tailscale set --accept-dns=false</code> を実行してください。有効なままだとMagicDNSが <code>/etc/resolv.conf</code> を書き換え、このイメージでは名前解決がデッドロックすることがあります。</li>
           <li><strong>リアルタイムクロックが無い。</strong>RTC電池が無く、イメージにも時刻同期が入っていないため、停電後は数か月過去の日付で起動することがあります。TLS（Tailscale含む）が壊れる原因です。停電後は <code>date</code> を確認してください。HTTPのDateヘッダーから時刻を設定する小さな起動時同期サービスが、恒久的な対処になります。</li>
           <li><strong>USBストレージは動きません。</strong>このイメージではUSBホストコントローラー（dwc3）が初期化されず、ドライブが現れることはありません。USBスワップ、USBバックアップ、Zigbeeドングルをこのボードで計画しないでください。</li>
-          <li><strong>2GBを尊重する。</strong>Home Assistant＋統合数個なら快適です。FrigateもカメラAIも無し。それはミニPCの仕事です。レコーダーの履歴は控えめに（年単位ではなく週単位）、時々ディスク空き容量を確認してください。32GBは、それで十分足ります。</li>
+          <li><strong>メモリ2GBの限界をわきまえる。</strong>Home Assistant＋統合数個なら快適です。FrigateもカメラAIも無し。それはミニPCの仕事です。レコーダーの履歴は控えめに（年単位ではなく週単位）、時々ディスク空き容量を確認してください。32GBは、それで十分足ります。</li>
           <li><strong>LoRa無線は使わない。</strong>その帯域は日本で認証されていないため、日本ではオフのままにしなければなりません。</li>
           <li><strong>カーネルをアップグレードしない</strong>（§6）、<strong>ボードで <code>docker pull</code> しない</strong>（§9）。この2つが他すべてを守ります。</li>
         </ul>

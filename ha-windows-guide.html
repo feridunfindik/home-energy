@@ -411,7 +411,7 @@ pause</code></pre><button class="copybtn" type="button">Copy</button></div>
           <li>Docker Desktopは<strong>WSLのミラーネットワークを無視</strong>します。通常の解決策が効きません。</li>
           <li>UDP 3610番ポートを公開しても、検出も返信も直りません。</li>
         </ul>
-        <p>ECHONET Liteには、コンテナが<em>本当にLAN上にいる</em>ことが必要です。検出はマルチキャストで、機器はあなたの実アドレスへUDPで返信します。動くレシピは<strong>「WSL Ubuntu内にDocker Engine＋ミラーネットワーク＋<code>--network host</code>」</strong>です。このガイドの残りは、それを構築します。</p>
+        <p>ECHONET Liteには、コンテナが<em>本当にLAN上にいる</em>ことが必要です。検出はマルチキャストで、機器はあなたの実アドレスへUDPで返信します。動くレシピは<strong>「WSL Ubuntu内にDocker Engine＋ミラーネットワーク＋<code>--network host</code>」</strong>です。ここからの手順で、その環境を構築していきます。</p>
 
         <h2 class="sec" id="ja-wsl">4. WSL Ubuntu＋ミラーネットワーク</h2>
         <ol class="steps">
@@ -431,7 +431,7 @@ networkingMode=mirrored</code></pre><button class="copybtn" type="button">コピ
             <div class="codewrap"><pre><code>wsl --shutdown</code></pre><button class="copybtn" type="button">コピー</button></div>
           </li>
         </ol>
-        <p><strong>ミラーモードが重要な理由：</strong>UbuntuがNATの後ろに隠れるのではなく、PCのLAN上の同一性とIPアドレスを共有するようになります。これこそECHONET Lite、Matter、mDNSが必要とするものであり、Docker Desktopでは得られない部分です。</p>
+        <p><strong>ミラーモードが重要な理由：</strong>UbuntuがNATの後ろに隠れるのではなく、PCと同じLAN上のネットワーク情報とIPアドレスをそのまま共有するようになります。これこそECHONET Lite、Matter、mDNSが必要とするものであり、Docker Desktopでは得られない部分です。</p>
 
         <h2 class="sec" id="ja-docker">5. Ubuntu内のDocker Engine</h2>
         <p>Ubuntu内にDocker Engine（Desktopではありません）を、Docker公式の簡易スクリプトでインストールします：</p>
@@ -448,7 +448,7 @@ networkingMode=mirrored</code></pre><button class="copybtn" type="button">コピ
           <li>スマートフォンからは、次のセクションのファイアウォール設定を行ったうえで、<code>http://192.168.1.50:8123</code>（<em>ご自身の</em>PCのLANアドレス）を開きます。</li>
         </ul>
         <div class="callout warn"><span class="ct">ヘアピンの癖</span>
-          <p>PCから自分のLANアドレスを開けないことがよくあります。これは正常な動作です（NATヘアピニング）。PCでは <code>localhost</code>、スマートフォンではLANアドレスを使ってください。問題でないものをデバッグしないようにしましょう。</p>
+          <p>PCから自分のLANアドレスを開けないことがよくあります。これは正常な動作です（NATヘアピニング）。PCでは <code>localhost</code>、スマートフォンではLANアドレスを使ってください。故障ではないので、原因探しに時間を溶かさないようにしましょう。</p>
         </div>
 
         <h2 class="sec" id="ja-firewall">7. Windows Hyper-Vファイアウォール設定</h2>
@@ -484,9 +484,9 @@ read -s HAMH_PASS
 docker run -d --name matter-hub --restart unless-stopped --network host -v ~/hamh-data:/data -e TZ=Asia/Tokyo -e HAMH_HOME_ASSISTANT_URL=http://localhost:8123/ -e HAMH_HOME_ASSISTANT_ACCESS_TOKEN=$HAMH_TOKEN -e HAMH_HTTP_PORT=8482 -e HAMH_HTTP_AUTH_USERNAME=admin -e HAMH_HTTP_AUTH_PASSWORD=$HAMH_PASS ghcr.io/riddix/home-assistant-matter-hub:latest</code></pre><button class="copybtn" type="button">コピー</button></div>
             <p>上記の環境変数名と <code>/data</code> ボリュームはプロジェクトのREADMEに基づきます。名前は変わることがあるため、実行前に<a href="https://riddix.github.io/home-assistant-matter-hub/getting-started/installation">インストールドキュメント</a>で最新の名前を確認してください。</p>
           </li>
-          <li><code>http://192.168.1.50:8482</code>（ご自身のPCのLANアドレス）を開いてログインし、<strong>「Google Home」</strong>という名前のブリッジを作成します。包含ルールは <strong>domain = climate</strong>（エアコンのみ）、<strong>Auto Force SyncはON</strong>にします。</li>
+          <li><code>http://192.168.1.50:8482</code>（ご自身のPCのLANアドレス）を開いてログインし、<strong>「Google Home」</strong>という名前のブリッジを作成します。対象ルール（Include）は <strong>domain = climate</strong>（エアコンのみ）、<strong>Auto Force SyncはON</strong>にします。</li>
           <li>Google Homeアプリで<strong>デバイスを追加 → Matter対応デバイス</strong>を選び、ハブのUIに表示されるQRコードをスキャンします。</li>
-          <li>試してみましょう：「OK Google、リビングのエアコンをつけて」、または温度の指定です。Google Homeにはデバイスグループがないため、複数台のエアコンの操作は<strong>部屋</strong>と<strong>家庭用ルーティン</strong>で整理してください。</li>
+          <li>試してみましょう。「OK Google、リビングのエアコンをつけて」と話しかけたり、温度を指定したりしてみてください。Google Homeにはデバイスグループがないため、複数台のエアコンの操作は<strong>部屋</strong>と<strong>家庭用ルーティン</strong>で整理してください。</li>
         </ol>
         <div class="callout warn"><span class="ct">実際にハマった2つの罠</span>
           <p>HTTP認証の変数がないと、ハブは「Configure HTTP authentication to access HAMH remotely」と表示してリモートアクセスを拒否します。最初から設定してください。また、トークンが古い・間違っていると、コンテナが <code>docker logs matter-hub</code> に「Invalid authentication credentials」を出して再起動を繰り返します。その場合は新しいトークンを作成してください。</p>
@@ -578,7 +578,7 @@ pause</code></pre><button class="copybtn" type="button">コピー</button></div>
           <li>自動起動スクリプトは自宅のSSIDでのみ動作します。それ以外では何も起動しません。</li>
         </ul>
         <footer>
-          <p>2026年12月、実際の家庭環境で構築・検証しました。プロジェクトクレジット：<a href="https://www.home-assistant.io/">Home Assistant</a>、<a href="https://github.com/riddix/home-assistant-matter-hub">RiDDiX/home-assistant-matter-hub</a>、<a href="https://github.com/sayurin/hems_echonet_lite">sayurin/hems_echonet_lite</a>。ここに載っていない罠を見つけたら、それがこのページの精神です。上記のハマりどころは、すべて実際に時間を溶かしたものばかりです。</p>
+          <p>2026年12月、実際の家庭環境で構築・検証しました。プロジェクトクレジット：<a href="https://www.home-assistant.io/">Home Assistant</a>、<a href="https://github.com/riddix/home-assistant-matter-hub">RiDDiX/home-assistant-matter-hub</a>、<a href="https://github.com/sayurin/hems_echonet_lite">sayurin/hems_echonet_lite</a>。もしここに載っていない罠を見つけたら、ぜひ記録しておいてください――それもまた、このページの精神です。上記のハマりどころは、すべて実際に時間を溶かしたものばかりです。</p>
         </footer>
       </main>
     </div>
