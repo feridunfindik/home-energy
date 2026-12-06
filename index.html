@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<!--
+  energy.feridun.info — DRAFT homepage (not published yet)
+  --------------------------------------------------------
+  A small static site about one Tokyo home's energy system:
+  solar, battery, V2H, air conditioners and Home Assistant.
+
+  How this file is organised:
+  - Single-file draft: CSS in <style>, language toggle in <script> at the end.
+  Split into style.css/script.js when more pages are added.
+  - English text is in <div class="lang-en">, Japanese in <div class="lang-ja">.
+    The toggle button simply shows one and hides the other.
+  - Privacy rules for everything published here:
+    no address, no live data (monthly totals only, delayed),
+    no network names / IP addresses / tokens, no family details.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home Energy in Tokyo — solar, battery, V2H, Home Assistant</title>
+  <meta name="description" content="One Tokyo home's energy system: rooftop solar, home battery, vehicle-to-home, ECHONET Lite air conditioners and Home Assistant. Guides, install diary and monthly numbers.">
+  <style>
+/* energy.feridun.info — draft styles
+   Plain CSS, no framework: easy to read, easy to change.
+   Colours are defined once as variables below. */
+
+:root {
+  --bg: #fffaf2;          /* warm paper */
+  --surface: #ffffff;
+  --text: #26221c;
+  --muted: #6f675a;
+  --accent: #e07b1f;      /* solar orange */
+  --accent-dark: #b35f12;
+  --border: #eadfce;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN",
+               "Noto Sans JP", sans-serif;
+  line-height: 1.65;
+}
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+/* Language visibility: body[data-lang] decides which spans/divs show.
+   Default (no attribute yet) shows English. */
+body[data-lang="ja"] .lang-en { display: none; }
+body:not([data-lang="ja"]) .lang-ja { display: none; }
+
+/* Header */
+.site-header {
+  position: sticky; top: 0;
+  background: rgba(255, 250, 242, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+.header-row {
+  display: flex; align-items: center; gap: 18px;
+  padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap;
+}
+.brand { font-weight: 700; color: var(--text); text-decoration: none; }
+.main-nav { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; }
+.main-nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+.main-nav a:hover { color: var(--accent-dark); }
+
+.lang-toggle { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.lang-toggle button {
+  border: 0; background: transparent; padding: 5px 12px;
+  cursor: pointer; font: inherit; font-size: 0.9rem; color: var(--muted);
+}
+.lang-toggle button.active { background: var(--accent); color: #fff; }
+
+/* Hero */
+.hero { padding: 56px 0 8px; }
+.hero h1 { font-size: clamp(1.8rem, 4.5vw, 2.7rem); line-height: 1.25; margin: 0 0 16px; }
+.hero p { font-size: 1.08rem; max-width: 44em; }
+.draft-note {
+  display: inline-block; margin-top: 10px; padding: 6px 14px;
+  background: #fdf0dd; border: 1px dashed var(--accent);
+  border-radius: 999px; font-size: 0.92rem;
+}
+
+section { padding: 34px 0 6px; }
+h2 { font-size: 1.45rem; margin: 0 0 18px; }
+h3 { margin: 0 0 8px; font-size: 1.05rem; }
+p { margin: 0 0 10px; }
+
+/* Cards */
+.cards {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.card, .feature {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.card p, .feature p { color: var(--muted); margin: 0; }
+.feature { border-left: 5px solid var(--accent); }
+.feature .coming { margin-top: 12px; color: var(--accent-dark); font-weight: 600; }
+
+/* Install diary timeline */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li {
+  display: flex; gap: 18px; padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.timeline time {
+  flex: 0 0 74px; font-weight: 700; color: var(--accent-dark);
+}
+.timeline p { color: var(--muted); margin: 2px 0 0; }
+
+/* Footer */
+.site-footer {
+  margin-top: 56px; padding: 26px 0 40px;
+  border-top: 1px solid var(--border); color: var(--muted);
+  font-size: 0.92rem;
+}
+.byline { font-style: italic; }
+
+</style>
+</head>
+<body>
+
+  <!-- ===== Header: site name + language toggle ===== -->
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./">⚡ Home Energy in Tokyo</a>
+      <nav class="main-nav">
+        <a href="#system"><span class="lang-en">System</span><span class="lang-ja">システム</span></a>
+        <a href="#guide"><span class="lang-en">Guide</span><span class="lang-ja">ガイド</span></a>
+        <a href="#diary"><span class="lang-en">Install diary</span><span class="lang-ja">工事日誌</span></a>
+        <a href="#numbers"><span class="lang-en">Monthly numbers</span><span class="lang-ja">月次データ</span></a>
+        <a href="#projects"><span class="lang-en">Projects</span><span class="lang-ja">プロジェクト</span></a>
+      </nav>
+      <!-- Language toggle: script.js switches body[data-lang] -->
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-set-lang="en" class="active">EN</button>
+        <button type="button" data-set-lang="ja">日本語</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ===== Hero ===== -->
+    <section class="hero">
+      <div class="lang-en">
+        <h1>One Tokyo home, learning to run on its own energy</h1>
+        <p>
+          Rooftop solar, a home battery, a plug-in hybrid that can power the house,
+          four Japanese air conditioners that speak ECHONET Lite — and Home Assistant
+          tying it all together. This site documents the build, the mistakes,
+          and the monthly numbers, so the next person doesn't have to start from zero.
+        </p>
+      </div>
+      <div class="lang-ja">
+        <h1>東京の家が、自分のエネルギーで回り始めるまで</h1>
+        <p>
+          屋根の太陽光、家庭用蓄電池、家に電気を戻せるプラグインハイブリッド、
+          ECHONET Liteで話すエアコン4台。そして全体をつなぐHome Assistant。
+          このサイトでは、構築の過程・失敗・月ごとの数字を記録します。
+          次に挑戦する人がゼロから始めなくて済むように。
+        </p>
+      </div>
+      <p class="draft-note">
+        <span class="lang-en">🚧 Installation starts December 2026. Numbers follow once the system runs.</span>
+        <span class="lang-ja">🚧 工事は2026年12月から。数字は稼働後に公開します。</span>
+      </p>
+    </section>
+
+    <!-- ===== The system at a glance ===== -->
+    <section id="system">
+      <h2><span class="lang-en">The system</span><span class="lang-ja">システム構成</span></h2>
+      <div class="cards">
+        <article class="card">
+          <h3>☀️ <span class="lang-en">Solar — 2.90 kWp</span><span class="lang-ja">太陽光 2.90 kWp</span></h3>
+          <p class="lang-en">Two roof faces: 2.03 kWp + 0.87 kWp. Small by suburban standards, normal for a Tokyo roof.</p>
+          <p class="lang-ja">屋根2面に 2.03 kWp + 0.87 kWp。郊外基準では小さく、東京の屋根では普通のサイズです。</p>
+        </article>
+        <article class="card">
+          <h3>🔋 <span class="lang-en">Battery + V2H</span><span class="lang-ja">蓄電池 + V2H</span></h3>
+          <p class="lang-en">A Nichicon Tribrid system: home battery, solar inverter and vehicle-to-home in one unit, so the car's battery can also run the house.</p>
+          <p class="lang-ja">ニチコンのトライブリッド：蓄電池・太陽光パワコン・V2Hが一体型。車の電池から家へも給電できます。</p>
+        </article>
+        <article class="card">
+          <h3>🚗 <span class="lang-en">Plug-in hybrid</span><span class="lang-ja">プラグインハイブリッド</span></h3>
+          <p class="lang-en">A Mitsubishi Outlander PHEV — daily driving on electricity, and a big battery on wheels for outages.</p>
+          <p class="lang-ja">三菱アウトランダーPHEV。日常は電気で走り、停電時には大きな電池として働きます。</p>
+        </article>
+        <article class="card">
+          <h3>❄️ <span class="lang-en">Air conditioners</span><span class="lang-ja">エアコン</span></h3>
+          <p class="lang-en">Four Panasonic Eolia units controlled locally over ECHONET Lite — no cloud, no vendor app needed.</p>
+          <p class="lang-ja">パナソニック エオリア4台をECHONET Liteでローカル制御。クラウドもメーカーアプリも不要です。</p>
+        </article>
+        <article class="card">
+          <h3>🏠 <span class="lang-en">Home Assistant</span><span class="lang-ja">Home Assistant</span></h3>
+          <p class="lang-en">Runs on a Windows PC (WSL + Docker), watches energy, and automates heating around sleep and wake-up.</p>
+          <p class="lang-ja">Windows PC上（WSL + Docker）で稼働。エネルギーを見守り、就寝・起床に合わせて暖房を自動化します。</p>
+        </article>
+        <article class="card">
+          <h3>📊 <span class="lang-en">Honest numbers</span><span class="lang-ja">正直な数字</span></h3>
+          <p class="lang-en">Monthly generation, consumption, self-sufficiency and yen — published delayed and aggregated, never live.</p>
+          <p class="lang-ja">発電・消費・自給率・金額を月ごとに公開。リアルタイムではなく、遅らせて集計した数字だけです。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== Guide ===== -->
+    <section id="guide">
+      <h2><span class="lang-en">Guide</span><span class="lang-ja">ガイド</span></h2>
+      <article class="feature">
+        <h3>
+          <span class="lang-en">Home Assistant on a Windows PC — the ECHONET Lite edition</span>
+          <span class="lang-ja">Windows PCでHome Assistant — ECHONET Lite編</span>
+        </h3>
+        <p class="lang-en">
+          How to run Home Assistant on the Windows PC you already own — WSL Ubuntu,
+          Docker Engine (not Docker Desktop, and why that matters for ECHONET Lite),
+          Matter Hub for Google Home voice control, and autostart that only runs at home.
+          Written from a real setup, including every trap we fell into.
+        </p>
+        <p class="lang-ja">
+          手持ちのWindows PCでHome Assistantを動かす方法。WSL Ubuntu、Docker Engine
+          （Docker Desktopではダメな理由とECHONET Liteの関係）、Google Home音声操作のための
+          Matter Hub、自宅にいるときだけ起動する自動起動まで。実際にハマった罠も含めて書きました。
+        </p>
+        <p class="coming">
+          <span class="lang-en">Full guide in English and Japanese — publishing soon.</span>
+          <span class="lang-ja">英語・日本語の完全版ガイド — 近日公開。</span>
+        </p>
+      </article>
+    </section>
+
+    <!-- ===== Install diary ===== -->
+    <section id="diary">
+      <h2><span class="lang-en">Install diary — December 2026</span><span class="lang-ja">工事日誌 — 2026年12月</span></h2>
+      <ol class="timeline">
+        <li>
+          <time datetime="2026-12-09">Dec 9</time>
+          <div>
+            <strong><span class="lang-en">Scaffolding</span><span class="lang-ja">足場設置</span></strong>
+            <p class="lang-en">The house gets its temporary exoskeleton.</p>
+            <p class="lang-ja">家に一時的な外骨格が付きます。</p>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-12-10">Dec 10</time>
+          <div>
+            <strong><span class="lang-en">Solar panels</span><span class="lang-ja">太陽光パネル</span></strong>
+            <p class="lang-en">2.90 kWp across two roof faces.</p>
+            <p class="lang-ja">屋根2面に合計2.90 kWp。</p>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-12-16">Dec 16</time>
+          <div>
+            <strong><span class="lang-en">Battery</span><span class="lang-ja">蓄電池</span></strong>
+            <p class="lang-en">The Tribrid unit goes in; Home Assistant starts watching.</p>
+            <p class="lang-ja">トライブリッド設置。Home Assistantの監視が始まります。</p>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-12-26">Dec 26</time>
+          <div>
+            <strong><span class="lang-en">V2H</span><span class="lang-ja">V2H</span></strong>
+            <p class="lang-en">The car joins the house grid. First full month of data: January 2027.</p>
+            <p class="lang-ja">車が家の電力網に参加。最初の1か月分のデータは2027年1月です。</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== Monthly numbers ===== -->
+    <section id="numbers">
+      <h2><span class="lang-en">Monthly numbers</span><span class="lang-ja">月次データ</span></h2>
+      <p class="lang-en">
+        From January 2027: solar generation, home consumption, battery and car flows,
+        grid import/export, self-sufficiency rate and the electricity bill — with the
+        tariff maths shown, so you can check our homework.
+      </p>
+      <p class="lang-ja">
+        2027年1月から：発電量、消費量、蓄電池と車の充放電、買電・売電、自給率、電気代。
+        料金計算も公開するので、検算できます。
+      </p>
+    </section>
+
+    <!-- ===== Projects ===== -->
+    <section id="projects">
+      <h2><span class="lang-en">Projects</span><span class="lang-ja">プロジェクト</span></h2>
+      <div class="cards">
+        <article class="card">
+          <h3>🛏️ <span class="lang-en">Bedroom presence sensor</span><span class="lang-ja">寝室の在室センサー</span></h3>
+          <p class="lang-en">DIY ESP32 + mmWave radar vs ready-made: true "in bed / got up" detection to time the morning heating.</p>
+          <p class="lang-ja">ESP32 + ミリ波レーダーの自作か、既製品か。朝の暖房タイミングのための「ベッドにいる／起きた」検知。</p>
+        </article>
+        <article class="card">
+          <h3>🌡️ <span class="lang-en">Wake-up heating</span><span class="lang-ja">起床に合わせた暖房</span></h3>
+          <p class="lang-en">No alarm clock, no fixed schedule: the bedroom and kids' room warm up when the first phone is picked up.</p>
+          <p class="lang-ja">目覚ましも固定スケジュールもなし。最初のスマホが手に取られたら、寝室と子供部屋が温まります。</p>
+        </article>
+        <article class="card">
+          <h3>💴 <span class="lang-en">What heating really costs</span><span class="lang-ja">暖房の本当のコスト</span></h3>
+          <p class="lang-en">Per-air-conditioner yen tracking in Home Assistant, with time-of-use tariffs and floor heating in the same view.</p>
+          <p class="lang-ja">エアコンごとの金額をHome Assistantで追跡。時間帯別料金と床暖房も同じ画面で。</p>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        <span class="lang-en">energy.feridun.info — a Tokyo home's energy notebook. Monthly totals only; nothing live, nothing personal.</span>
+        <span class="lang-ja">energy.feridun.info — 東京の家のエネルギーノート。月次集計のみ、リアルタイム情報や個人情報はありません。</span>
+      </p>
+      <p class="byline">
+        <span class="lang-en">Written from a real Tokyo home, as it happens.</span>
+        <span class="lang-ja">東京の実際の家から、進行形で書いています。</span>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+// energy.feridun.info — language toggle
+// Clicking EN / 日本語 sets body[data-lang]; style.css shows the matching
+// .lang-en / .lang-ja elements. The choice is remembered in localStorage.
+
+(function () {
+  var buttons = document.querySelectorAll("[data-set-lang]");
+
+  function setLang(lang) {
+    document.body.setAttribute("data-lang", lang);
+    document.documentElement.lang = lang;
+    buttons.forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-set-lang") === lang);
+    });
+    try { localStorage.setItem("energy-site-lang", lang); } catch (e) { /* private mode */ }
+  }
+
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      setLang(b.getAttribute("data-set-lang"));
+    });
+  });
+
+  // Restore previous choice; default to Japanese for ja browsers, else English.
+  var saved = null;
+  try { saved = localStorage.getItem("energy-site-lang"); } catch (e) { /* ignore */ }
+  setLang(saved || (navigator.language && navigator.language.startsWith("ja") ? "ja" : "en"));
+})();
+
+</script>
+</body>
+</html>
