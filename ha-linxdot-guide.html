@@ -1,0 +1,575 @@
+<!doctype html>
+<!--
+  Guide: Home Assistant on a Linxdot LD-1001 (Debian + Docker, ECHONET
+  Lite, Matter Hub), English + Japanese. Written 7 Dec 2026 from the
+  November 2026 build and incident records. Like the Windows guide, this
+  page keeps its own styles (contents sidebar, code blocks) but shares
+  script.js with the rest of the site for the language toggle and the
+  share row.
+  Privacy: example IPs/placeholders only; no address, network names,
+  real IPs, tokens, passwords (except the image's public default, with a
+  change-it warning) or family details.
+-->
+<html lang="en" data-title-ja="Linxdot LD-1001でHome Assistant ― Debian、Docker、ECHONET Lite | Home Energy in Tokyo">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Turn a Linxdot LD-1001 Helium hotspot into a Home Assistant host: flash Debian, install Docker, ECHONET Lite air conditioners, Matter Hub voice control — and the survival rules from a board that died in service. English and Japanese." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <title>Home Assistant on a Linxdot LD-1001 — Debian, Docker, ECHONET Lite</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      :root{
+        --bg:#f7f8f9; --surface:#ffffff; --surface2:#eef1f3; --ink:#1c2733; --ink2:#4c5a68;
+        --line:#d8dee3; --accent:#0b6e99; --accent-ink:#ffffff; --code-bg:#14202b; --code-ink:#dbe7ef;
+        --warn-bg:#fdf3e0; --warn-line:#d99a26; --warn-ink:#6b4a08; --ok-bg:#e7f4ec; --ok-line:#3d8a5a; --ok-ink:#1f5636;
+        --toc-bg:#ffffff;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#10161c; --surface:#18222c; --surface2:#1f2c38; --ink:#e6edf2; --ink2:#a9bac7;
+          --line:#2c3d4b; --accent:#4db8e8; --accent-ink:#0b1c28; --code-bg:#0a1118; --code-ink:#d3e4ef;
+          --warn-bg:#3a2d10; --warn-line:#d99a26; --warn-ink:#f2d492; --ok-bg:#173325; --ok-line:#3d8a5a; --ok-ink:#a9dcc0;
+          --toc-bg:#18222c;
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+      body{margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Segoe UI",system-ui,-apple-system,sans-serif;
+        line-height:1.65;font-size:16px}
+      a{color:var(--accent)}
+      .topbar{position:sticky;top:0;z-index:30;background:var(--toc-bg);border-bottom:1px solid var(--line)}
+      .topbar-in{max-width:1180px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+      .topbar .brand{font-weight:700;font-size:.95rem;margin-right:auto}
+      .lang-toggle{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+      .lang-toggle button{border:0;background:transparent;color:var(--ink2);padding:.45rem .9rem;font-size:.9rem;cursor:pointer;font-weight:600}
+      .lang-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+      .layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:2rem;padding:1.5rem 1rem 4rem}
+      nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;background:var(--toc-bg);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+      nav.toc h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:.1rem 0 .6rem}
+      nav.toc ol{margin:0;padding-left:1.15rem}
+      nav.toc li{margin:.32rem 0;font-size:.9rem}
+      nav.toc a{color:var(--ink);text-decoration:none}
+      nav.toc a:hover{color:var(--accent);text-decoration:underline}
+      @media (max-width:820px){
+        .layout{grid-template-columns:1fr;gap:1rem}
+        nav.toc{position:static;max-height:none}
+      }
+      main{min-width:0}
+      h1{font-size:1.85rem;line-height:1.3;margin:.2rem 0 .6rem}
+      h2.sec{font-size:1.35rem;margin:2.6rem 0 .7rem;padding-top:.4rem;border-top:2px solid var(--line);padding-top:1.4rem}
+      h2.sec:first-of-type{border-top:0;padding-top:.4rem}
+      h3{font-size:1.08rem;margin:1.5rem 0 .5rem}
+      p{margin:.6rem 0}
+      ul,ol.steps{margin:.5rem 0 .8rem;padding-left:1.4rem}
+      li{margin:.3rem 0}
+      .lede{font-size:1.08rem;color:var(--ink2)}
+      .byline{color:var(--ink2);font-size:.9rem}
+      .arch{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;margin:1rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;line-height:1.9;overflow-x:auto;white-space:nowrap}
+      .arch b{color:var(--accent)}
+      .codewrap{position:relative;margin:.8rem 0 1.1rem}
+      pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:1rem 1rem;padding-right:4.2rem;overflow-x:auto;font-size:.85rem;line-height:1.55;margin:0}
+      pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+      .copybtn{position:absolute;top:.5rem;right:.5rem;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:.35rem .7rem;font-size:.8rem;cursor:pointer;min-height:2.25rem}
+      .copybtn:active{transform:translateY(1px)}
+      .callout{border-radius:10px;padding:.85rem 1rem;margin:1rem 0;border:1px solid}
+      .callout.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
+      .callout.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+      .callout .ct{font-weight:700;display:block;margin-bottom:.25rem}
+      .callout p{margin:.3rem 0}
+      table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;background:var(--surface);font-size:.93rem}
+      th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+      th{background:var(--surface2)}
+      td code,p code,li code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--surface2);border-radius:4px;padding:.05em .3em}
+      pre code{background:transparent;padding:0}
+      .checklist{list-style:none;padding-left:0}
+      .checklist li{padding-left:1.7rem;position:relative}
+      .checklist li::before{content:"✓";position:absolute;left:.35rem;color:var(--ok-line);font-weight:700}
+      footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;color:var(--ink2);font-size:.88rem}
+      .lang-ja{display:none}
+      body[data-lang="ja"] .lang-ja{display:block}
+      body[data-lang="ja"] .lang-en{display:none}
+      /* Share row (injected by script.js): spans stay inline in the row */
+      .share-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+      .share-label{color:var(--ink2);font-size:.92rem}
+      .share-btn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 16px;font-size:.92rem;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit}
+      .share-x{background:#000;color:#fff;border-color:#000}
+      .share-line{background:#06c755;color:#fff;border-color:#06c755}
+      .share-btn:hover{opacity:.85}
+      .share-row .lang-en,body[data-lang="ja"] .share-row .lang-ja,
+      .back-home .lang-en,body[data-lang="ja"] .back-home .lang-ja{display:inline}
+      body[data-lang="ja"] .share-row .lang-en,
+      body[data-lang="ja"] .back-home .lang-en{display:none}
+      .back-home{display:inline-block;margin-top:22px}
+      .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-in">
+        <a class="brand" href="./" style="color:inherit;text-decoration:none"><span class="lang-en">⚡ Home Energy in Tokyo</span><span class="lang-ja">⚡ Home Energy in Tokyo</span></a>
+        <div class="lang-toggle" role="group" aria-label="Language / 言語">
+          <button type="button" data-set-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ENGLISH ================= -->
+    <div class="lang-en">
+    <div class="layout">
+      <nav class="toc" aria-label="Table of contents">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#en-overview">Overview &amp; verdict</a></li>
+          <li><a href="#en-before">Before you start</a></li>
+          <li><a href="#en-downloads">Downloads</a></li>
+          <li><a href="#en-loader">Loader mode</a></li>
+          <li><a href="#en-flash">Flash Debian</a></li>
+          <li><a href="#en-login">First login</a></li>
+          <li><a href="#en-swap-docker">Swap + Docker</a></li>
+          <li><a href="#en-ha">Home Assistant</a></li>
+          <li><a href="#en-echonet-matter">ECHONET Lite + Matter Hub</a></li>
+          <li><a href="#en-survival">Survival rules</a></li>
+          <li><a href="#en-troubleshooting">Troubleshooting</a></li>
+        </ol>
+      </nav>
+      <main>
+        <h1>Home Assistant on a Linxdot LD-1001 — Debian, Docker, ECHONET Lite</h1>
+        <p class="byline">A field guide from a real build in November 2026 — including how it ended. · Written from a real Tokyo home.</p>
+        <p class="lede">How to turn an idle Linxdot LD-1001 Helium hotspot into a Home Assistant host: reflash it with Debian, install Docker, and run Home Assistant (Container edition) with Japanese ECHONET Lite devices and Google Home voice control via Matter Hub.</p>
+
+        <h2 class="sec" id="en-overview">1. Overview — and the honest verdict first</h2>
+        <p>The LD-1001 is a small Rockchip board: <strong>RK3566 CPU, 2 GB RAM, 32 GB eMMC</strong>, Ethernet, and no SD card slot and no HDMI. (The Raspberry Pi CM4 model is the older LD-1000 — not this one.) There is no official Home Assistant OS image for it, so the route is:</p>
+        <div class="arch"><b>Linxdot LD-1001</b> → Debian Linux → Docker → <b>Home Assistant (Container)</b> + Matter Hub</div>
+        <div class="callout warn"><span class="ct">Read this before you flash anything</span>
+          <p>Our board worked beautifully at first: four Panasonic Eolia air conditioners over ECHONET Lite, fully local, plus Matter Hub voice control in Google Home. Then it started freezing under sustained write load — seven hangs in two days — and in late November 2026 it died for good, looping before Linux even loaded. The likely culprit was worn eMMC on undersized hardware, made worse by one heavy job too many (see §9).</p>
+          <p>So treat this guide as what it is: a <strong>capable interim or experiment host</strong>, not a forever server. If your house will depend on Home Assistant, plan the endgame from day one — a mini PC, or the Windows PC you already own (<a href="ha-windows-guide.html">our Windows guide</a>). The full story is in <a href="ha-two-hosts.html">Two homes for Home Assistant</a>. And whatever host you choose: back up off the device, early and often (§10).</p>
+        </div>
+        <p>End result if all goes well: Home Assistant at <code>http://&lt;its-IP&gt;:8123</code>, running on a few watts, silent, 24/7.</p>
+
+        <h2 class="sec" id="en-before">2. Before you start</h2>
+        <ul>
+          <li><strong>One-way door.</strong> Flashing wipes the Linxdot/Helium firmware from the eMMC. Linxdot is out of business and there is no official stock image to go back to. The Helium identity chip stays in the hardware, unused. Treat the conversion as permanent — reasonable, since the hotspot earns nothing, but decide with open eyes.</li>
+          <li><strong>Safety net.</strong> The RK3566 chip has a hardware recovery mode (Maskrom) that lives in the chip, not on the eMMC. Even a failed flash can almost always be redone, so it is very hard to truly brick this device.</li>
+          <li><strong>A Windows PC</strong> for the flashing stages (RKDevTool is a Windows program).</li>
+          <li><strong>A USB-A → USB-C <em>data</em> cable.</strong> Charge-only cables fail silently and are the #1 cause of “nothing happens”. Connect directly, no hub or dongle in between.</li>
+          <li><strong>The 12 V power adapter.</strong> USB-C on this board is for flashing data only; it does not power the board.</li>
+          <li><strong>An Ethernet cable</strong> to your router. There is no display output, so everything after flashing happens over the network.</li>
+          <li><strong>Time:</strong> about 1.5–2.5 hours the first time. The flashing writes alone take roughly 40 minutes (three writes of ~13 minutes each, §5). You can stop after any stage and continue later.</li>
+        </ul>
+
+        <h2 class="sec" id="en-downloads">3. Downloads</h2>
+        <p>Make one folder for everything (for example <code>Desktop\Linxdot</code>) and put all four downloads in it:</p>
+        <ol class="steps">
+          <li><strong>Debian image for the LD-1001</strong> — <a href="https://github.com/sicXnull/Debian-Helium-Miners/releases/download/1.0/LinxdotLD1001Bookworm.img.xz">LinxdotLD1001Bookworm.img.xz</a> from the sicXnull/Debian-Helium-Miners project. It arrives compressed; extract it so you have the <code>.img</code> file (in Windows Terminal in that folder: <code>tar -xf LinxdotLD1001Bookworm.img.xz</code>, or use 7-Zip).</li>
+          <li><strong>Loader file</strong> — <a href="https://dl.radxa.com/rock3/images/loader/rock-3a/rk356x_spl_loader_ddr1056_v1.10.111.bin">rk356x_spl_loader_ddr1056_v1.10.111.bin</a> from Radxa.</li>
+          <li><strong>RKDevTool v2.92</strong> and <strong>the Rockchip driver</strong> (RKDriverAssistant) — both linked on the Radxa wiki page <a href="https://wiki.radxa.com/Rock5/install/rockchip-flash-tools">Rockchip flash tools</a>, under “Option one: RKDevTool on Windows”. <strong>v2.92 is the version proven on our board</strong> (first boot and a later reflash); newer versions may work, but we have not proven them, so prefer v2.92 if you can get it.</li>
+        </ol>
+        <h3>Split the Debian image into three parts</h3>
+        <p>Do not try to flash the extracted <code>.img</code> as one file: at 3,988,783,104 bytes (3.71 GiB) RKDevTool chokes on it. The method that actually worked on our board writes the image in three pieces, so split it first. The chunk size must be <strong>exactly 1,342,177,280 bytes = 1280 MiB (1.25 GiB)</strong> — for example, in 7-Zip right-click the <code>.img</code> → <strong>Split file</strong> → <code>1280M</code>, then rename the resulting <code>.001</code> / <code>.002</code> / <code>.003</code> pieces to <code>part1.img</code> / <code>part2.img</code> / <code>part3.img</code>. Any splitter that lets you set that exact chunk size works.</p>
+        <table>
+          <tr><th>Part</th><th>Size (bytes)</th></tr>
+          <tr><td><code>part1.img</code></td><td>1,342,177,280</td></tr>
+          <tr><td><code>part2.img</code></td><td>1,342,177,280</td></tr>
+          <tr><td><code>part3.img</code></td><td>1,304,428,544</td></tr>
+        </table>
+        <p><strong>Verify before flashing:</strong> the three part sizes must add up to exactly <strong>3,988,783,104 bytes</strong>, the size of the original <code>LinxdotLD1001Bookworm.img</code>. If the sum differs, the split went wrong — redo it; do not flash mismatched parts.</p>
+        <ul>
+          <li>Unzip RKDevTool — inside is <code>RKDevTool.exe</code>, nothing to install. (If it opens in Chinese, there is a language setting in its config file.)</li>
+          <li>Unzip RKDriverAssistant, run <code>DriverInstall.exe</code>, click <strong>Install Driver</strong>, then <strong>restart the PC</strong>. Do this before connecting the Linxdot — without the driver, Windows sees nothing.</li>
+          <li>Keep the loader <code>.bin</code>, the extracted Debian <code>.img</code> and the three part files afterwards. Together they are your recovery kit.</li>
+        </ul>
+
+        <h2 class="sec" id="en-loader">4. Loader mode</h2>
+        <ol class="steps">
+          <li>Leave the Linxdot's power unplugged.</li>
+          <li>Connect the cable: USB-C end into the Linxdot's <strong>USB-C port</strong> (back panel, between the LAN port and DC IN), USB-A end straight into the PC.</li>
+          <li><strong>Press and hold the small round button on the back panel</strong> (far left, next to the USB-A port — the RESET/pair button), plug in the 12 V power while still holding, keep holding for <strong>5 seconds</strong>, then release.</li>
+          <li>Check RKDevTool: the bar at the bottom should say <strong>“Found One LOADER Device”</strong>. MASKROM instead of LOADER is also fine.</li>
+        </ol>
+        <p>“No Devices Found”? Try a different cable (data, not charge-only) or USB port, confirm the driver is installed and the PC was restarted, and repeat the button timing. This is the step everyone retries once or twice.</p>
+
+        <h2 class="sec" id="en-flash">5. Flash Debian onto the eMMC</h2>
+        <p>This is the procedure proven on our real board (first boot, and again on a later reflash). It is <strong>not</strong> the single-image write from early drafts of this guide: RKDevTool choked on the 3.71 GiB file, and writes made through its default row named “Parameter” reported “Download image OK” without placing bootable data — the board fell straight back to Maskrom. The three-part write below is what worked. RKDevTool (v2.92) stays open and the Linxdot stays connected by USB throughout.</p>
+        <ol class="steps">
+          <li><strong>Erase the old firmware</strong> (only if §4 showed LOADER): <strong>Advanced Function</strong> tab → <strong>EraseAll</strong> → wait for it to complete. Then power-cycle the board (unplug the 12 V, plug it back in) — with the eMMC erased, the status should now read <strong>“Found One MASKROM Device”</strong>. If §4 already showed MASKROM, skip straight to step 2.</li>
+          <li><strong>Send the loader:</strong> Advanced Function tab → next to <strong>Boot</strong>, select <code>rk356x_spl_loader_ddr1056_v1.10.111.bin</code> → click <strong>Download</strong>.</li>
+          <li><strong>Test:</strong> click <strong>TestDevice</strong> — the log should read “Test Device Success”.</li>
+          <li><strong>Set up the Download Image tab — this is the critical part.</strong> First row <strong>unticked</strong>, second row <strong>ticked</strong>. On the second row, <strong>rename its Name from “Parameter” to <code>image1</code></strong>. This rename is essential: RKDevTool misparses a row named “Parameter” as a partition file, which is exactly how a write can report OK yet leave nothing bootable behind. Also set <strong>Storage</strong> = <code>EMMC</code> and tick <strong>Write by Address</strong>. You will reuse this same row for all three parts, changing only Path and Address each time.</li>
+          <li><strong>Write the parts in the order part3 → part2 → part1</strong> (part1 last — see step 6). For each part, set the row's <strong>Path</strong> and <strong>Address</strong> from this table, click <strong>Run</strong>, and wait for the final “Download image OK” lines in the log before moving on:
+            <table>
+              <tr><th>Write order</th><th>File (Path)</th><th>Address</th></tr>
+              <tr><td>1st</td><td><code>part3.img</code></td><td><code>0x00500000</code></td></tr>
+              <tr><td>2nd</td><td><code>part2.img</code></td><td><code>0x00280000</code></td></tr>
+              <tr><td>3rd (last)</td><td><code>part1.img</code></td><td><code>0x00000000</code></td></tr>
+            </table>
+          </li>
+        </ol>
+        <div class="callout warn"><span class="ct">Each write takes ~13 minutes, in silence</span>
+          <p>A 1.25 GiB part takes about <strong>13 minutes</strong> to write, and RKDevTool prints <strong>nothing to the log until the final OK lines</strong> at the end. An empty log is not a hang — do not unplug anything, do not click Run again, just wait. Budget roughly 40 minutes for the three writes together.</p>
+          <p>Between parts, the loader session may expire, or the board may drop to “No Devices Found” or back to MASKROM. That is recoverable and does not undo the parts already written: re-enter Loader mode with the button trick (§4), re-run <strong>Advanced Function → Boot → Download</strong> (step 2), confirm the Download Image row still says <code>image1</code> / <code>EMMC</code> / Write by Address, then continue with the next part.</p>
+        </div>
+        <ol class="steps" start="6">
+          <li><strong>part1 goes last for a reason:</strong> it contains the boot area, and the board reboots itself the moment that lands. So after part1, RKDevTool showing <strong>“No Devices Found” is the expected success sign</strong>, not an error.</li>
+          <li>Close RKDevTool, unplug the USB-C cable and the power. Connect Ethernet to your router, plug the power back in, and wait 2–3 minutes. Debian is now booting from the eMMC.</li>
+        </ol>
+
+        <h2 class="sec" id="en-login">6. First login</h2>
+        <ol class="steps">
+          <li>Find the board's IP address in your router's device list (or a phone app such as Fing). Tip: reserve that address in the router (DHCP reservation) so it never changes.</li>
+          <li>Log in by SSH. Windows has SSH built in — open Windows Terminal (or PowerShell):</li>
+        </ol>
+        <div class="codewrap"><pre><code>ssh root@&lt;its-IP&gt;</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <p>The first time it asks “Are you sure you want to continue connecting?” — type <code>yes</code>. The image's default password is <code>1234</code>.</p>
+        <div class="callout warn"><span class="ct">Change the password immediately</span>
+          <p>Run <code>passwd</code> right away and save the new password in your password manager. The default is public knowledge.</p>
+        </div>
+        <p>Set your timezone (example: Japan), then refresh the package lists:</p>
+        <div class="codewrap"><pre><code>timedatectl set-timezone Asia/Tokyo
+apt update</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <p><code>apt update</code> is fine. <strong>Never upgrade the kernel</strong> on this image — that is the Debian project's own warning. If an upgrade ever offers a kernel package, skip it.</p>
+
+        <h2 class="sec" id="en-swap-docker">7. Swap + Docker</h2>
+        <p>With only 2 GB of RAM, add a 2 GB swap file <em>before</em> any heavy work, so a memory spike degrades gracefully instead of killing processes:</p>
+        <div class="codewrap"><pre><code>fallocate -l 2G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' &gt;&gt; /etc/fstab
+swapon --show</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <div class="callout warn"><span class="ct">Swap is insurance, not a lifestyle</span>
+          <p>The swap file lives on the eMMC, and <strong>this eMMC hates sustained writes</strong> — that is what wore our board out. Swap exists for emergencies; if the board is swapping constantly, the workload is too big for it. (Compressed RAM swap — zram — is a kinder first line of defence if you want to go further.)</p>
+        </div>
+        <p>Install Docker with the official convenience script, then sanity-check it:</p>
+        <div class="codewrap"><pre><code>curl -fsSL https://get.docker.com | sh
+docker run --rm hello-world</code></pre><button class="copybtn" type="button">Copy</button></div>
+
+        <h2 class="sec" id="en-ha">8. Home Assistant</h2>
+        <p>Create the config folder and a <code>docker-compose.yml</code> in <code>/root</code> with exactly this (adjust the timezone to yours):</p>
+        <div class="codewrap"><pre><code>mkdir -p /root/homeassistant
+nano /root/docker-compose.yml</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <div class="codewrap"><pre><code>services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    network_mode: host
+    privileged: true
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Tokyo
+    volumes:
+      - /root/homeassistant:/config</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <p><code>network_mode: host</code> is not optional decoration: ECHONET Lite discovery uses LAN multicast, and the container must sit directly on your home network to hear it.</p>
+        <div class="codewrap"><pre><code>cd /root
+docker compose up -d</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <p>The first start downloads the image, so give it a few minutes — and see the warning in §9 before you ever repeat a download like this. Then open <code>http://&lt;its-IP&gt;:8123</code> in a browser, wait for the welcome screen, and create your owner account.</p>
+        <ul>
+          <li><strong>Container edition notes:</strong> there is no add-on store and no Supervisor. That is fine for this job — custom integrations such as ECHONET Lite and Solcast are installed via <a href="https://hacs.xyz/">HACS</a>.</li>
+          <li><strong>Updating Home Assistant:</strong> the textbook way is <code>docker compose pull</code> then <code>docker compose up -d</code> — but on this board, read §9 first. The safe update route is the crane method described there, with Home Assistant stopped.</li>
+        </ul>
+
+        <h2 class="sec" id="en-echonet-matter">9. ECHONET Lite + Matter Hub</h2>
+        <p><strong>ECHONET Lite.</strong> Install HACS inside Home Assistant, then add the <a href="https://github.com/sayurin/hems_echonet_lite">sayurin “HEMS Echonet Lite”</a> integration. It auto-discovers ECHONET Lite devices on your LAN — in our house that meant four Panasonic Eolia air conditioners and a Rinnai water-heating system, all fully local, no vendor cloud. One hard rule: <strong>never run a second ECHONET integration alongside it</strong>; two integrations polling the same devices cause exactly the kind of weirdness that is miserable to debug.</p>
+        <p><strong>Matter Hub.</strong> The <a href="https://github.com/riddix/home-assistant-matter-hub">RiDDiX Home Assistant Matter Hub</a> bridges Home Assistant entities to Matter, which is how our air conditioners got Google Home voice control back after the vendor discontinued its cloud link. It runs as a second container (host networking, web UI on port 8482, its own data folder — back that up separately, it is not inside the Home Assistant config). Give it a dedicated long-lived access token from Home Assistant (Profile → Security), turn its HTTP authentication on from the start, and never share the token. The <a href="ha-windows-guide.html">Windows guide</a> walks through the Matter Hub setup in detail; the container side is the same here.</p>
+        <div class="callout warn"><span class="ct">The lesson that cost us the board: never pull big images on it</span>
+          <p>Our board's fatal incident was a <code>docker pull</code> of the Matter Hub image <em>while Home Assistant was running</em>. Downloading and unpacking hundreds of megabytes thrashed the 2 GB board and its eMMC; it never booted cleanly again. Repeated hard power cuts during troubleshooting finished the job.</p>
+          <p><strong>Safe route for every image after the first:</strong> download on a PC with <a href="https://github.com/google/go-containerregistry/tree/main/cmd/crane">crane</a>, copy the tar over with Home Assistant stopped, and <code>docker load</code> it on the board:</p>
+        </div>
+        <div class="codewrap"><pre><code># On your PC (crane installed):
+crane pull ghcr.io/home-assistant/home-assistant:stable home-assistant.tar
+scp home-assistant.tar root@&lt;its-IP&gt;:/root/
+
+# On the board, with Home Assistant stopped:
+docker stop homeassistant
+docker load -i /root/home-assistant.tar
+cd /root &amp;&amp; docker compose up -d
+rm /root/home-assistant.tar</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <p>The same applies to the Matter Hub image (<code>ghcr.io/riddix/home-assistant-matter-hub</code>) and to any other heavy job: one at a time, and nothing heavy while Home Assistant runs.</p>
+
+        <h2 class="sec" id="en-survival">10. Survival rules</h2>
+        <p>Everything in this section was learned the hard way in about a week. Follow it and the board has a fighting chance; ignore it and you are rehearsing our November.</p>
+        <ul class="checklist">
+          <li><strong>Back up off the board, the same day.</strong> Take a Home Assistant backup (Settings → System → Backups) and copy it to another machine the day you build anything you care about, and again before every big change. Copy files off only with Home Assistant stopped (<code>docker stop homeassistant</code> → copy → <code>docker start homeassistant</code>) — even copying a backup off under load froze our board once. A backup taken the day before ours died is the only reason the rebuild was an afternoon instead of a week.</li>
+          <li><strong>Reduce recorder writes.</strong> In <code>configuration.yaml</code>, set a longer commit interval so the history database touches the eMMC less often, then restart Home Assistant:</li>
+        </ul>
+        <div class="codewrap"><pre><code>recorder:
+  commit_interval: 60</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <ul class="checklist">
+          <li><strong>Edit config on your PC, then copy it over.</strong> Do not install editor servers or IDE tooling on the board — that install is exactly the sustained-write job class that kills it.</li>
+          <li><strong>Tailscale DNS trap.</strong> If you use Tailscale for remote access, run <code>tailscale set --accept-dns=false</code> immediately after installing it. Left on, its MagicDNS rewrites <code>/etc/resolv.conf</code> and can deadlock name resolution on this image.</li>
+          <li><strong>No real-time clock.</strong> The board has no RTC battery and the image ships without time sync, so after a power cut it can boot believing a date months in the past — which breaks TLS (including Tailscale) until the clock is corrected. Check <code>date</code> after any outage; a small boot-time clock-sync service that sets the time from an HTTP Date header is a durable fix.</li>
+          <li><strong>USB storage does not work.</strong> The USB host controller (dwc3) never initialises in this image — drives simply never appear. Do not plan on USB swap, USB backups or a Zigbee dongle on this board.</li>
+          <li><strong>Respect the 2 GB.</strong> Home Assistant plus a few integrations is comfortable. No Frigate, no camera AI — that is a mini PC's job. Keep recorder history modest (weeks, not years) and glance at disk space now and then; 32 GB is plenty if you do.</li>
+          <li><strong>The LoRa radio stays unused.</strong> Its band has no Japanese certification, so in Japan it must stay off.</li>
+          <li><strong>Never upgrade the kernel</strong> (§6), and never <code>docker pull</code> on the board (§9). These two rules protect everything else.</li>
+        </ul>
+
+        <h2 class="sec" id="en-troubleshooting">11. Troubleshooting</h2>
+        <table>
+          <tr><th style="width:38%">Problem</th><th>Likely cause &amp; fix</th></tr>
+          <tr><td>RKDevTool says “No Devices Found”</td><td>Driver not installed (or PC not restarted), charge-only cable, USB hub in between, or button timing. Install the driver first, direct port with a data cable, redo §4.</td></tr>
+          <tr><td>Still Maskrom after flashing / won't boot</td><td>The boot area was not written — almost certainly the row-name trap: the Download Image row was still named “Parameter”, so RKDevTool reported OK without placing bootable data. Rewrite all three parts (§5) with the row renamed to <code>image1</code>, in the order part3 → part2 → part1.</td></tr>
+          <tr><td>Write seems stuck, log completely empty</td><td>Normal. Each 1.25 GiB part takes ~13 minutes with no log output until the final OK lines (§5). Wait it out; do not unplug or click Run again.</td></tr>
+          <tr><td>“No Devices Found” right after writing part1</td><td>Expected — that is the success sign. part1 contains the boot area, so the board reboots itself as soon as it lands (§5). Connect Ethernet and power, wait 2–3 minutes, and look for it on your network (§6).</td></tr>
+          <tr><td>Board drops out between parts (No Devices / MASKROM)</td><td>The loader session expired. Parts already written stay written: re-enter Loader mode with the button trick (§4), re-run Advanced Function → Boot → Download, check the row still says <code>image1</code> / <code>EMMC</code> / Write by Address, then continue with the next part (§5).</td></tr>
+          <tr><td>Flash stops halfway with an error</td><td>Cable or port quality. Better cable, different port, flash again — Maskrom lives in the chip and survives.</td></tr>
+          <tr><td>Forgot the Debian password</td><td>Reflash (§5). Your off-board Home Assistant backup restores the rest — one more reason §10 exists.</td></tr>
+          <tr><td>Everything freezes at once (HA, SSH, hub), no error in the journal</td><td>The signature hang of this hardware under write load. Power-cycle once, wait a full 10 minutes, and expect to need a <strong>second start</strong> before it comes back. If hangs repeat, stop debugging the board: restore your off-board backup onto another host (mini PC or <a href="ha-windows-guide.html">Windows PC</a>) and retire it.</td></tr>
+          <tr><td>Wrong clock and dead DNS after a reboot</td><td>No RTC (§10) plus possibly Tailscale's DNS rewrite. Check <code>date</code> and <code>/etc/resolv.conf</code> first, fix the clock, and run <code>tailscale set --accept-dns=false</code>.</td></tr>
+          <tr><td>USB drive never appears</td><td>Expected on this image — the USB host controller does not initialise (§10). It is not your drive.</td></tr>
+          <tr><td>ECHONET devices not discovered</td><td>Check the container really uses <code>network_mode: host</code> and the board is on the same LAN as the devices. Make sure only one ECHONET integration is installed.</td></tr>
+        </table>
+        <footer>
+          <p>Built and verified on a real LD-1001 in November 2026; the board died in service the same month, which is why §1 and §10 read the way they do. Sources and credits: <a href="https://github.com/sicXnull/Debian-Helium-Miners">sicXnull/Debian-Helium-Miners</a> (Debian image, default login, kernel warning; the split-image flashing procedure in §3/§5 is the one proven on our board, after single-image writes failed), <a href="https://wiki.radxa.com/Rock5/install/rockchip-flash-tools">Radxa wiki</a> (RKDevTool, driver, loader file), Crankk LD-1001 wiki (hardware specs), <a href="https://github.com/sayurin/hems_echonet_lite">sayurin/hems_echonet_lite</a> (ECHONET Lite), <a href="https://github.com/riddix/home-assistant-matter-hub">RiDDiX/home-assistant-matter-hub</a> (Matter Hub). Background story: <a href="ha-two-hosts.html">Two homes for Home Assistant</a>.</p>
+        </footer>
+      </main>
+    </div>
+    </div>
+
+    <!-- ================= JAPANESE ================= -->
+    <div class="lang-ja">
+    <div class="layout">
+      <nav class="toc" aria-label="目次">
+        <h2>目次</h2>
+        <ol>
+          <li><a href="#ja-overview">概要と結論</a></li>
+          <li><a href="#ja-before">始める前に</a></li>
+          <li><a href="#ja-downloads">ダウンロード</a></li>
+          <li><a href="#ja-loader">Loaderモード</a></li>
+          <li><a href="#ja-flash">Debianを書き込む</a></li>
+          <li><a href="#ja-login">最初のログイン</a></li>
+          <li><a href="#ja-swap-docker">スワップ＋Docker</a></li>
+          <li><a href="#ja-ha">Home Assistant</a></li>
+          <li><a href="#ja-echonet-matter">ECHONET Lite＋Matter Hub</a></li>
+          <li><a href="#ja-survival">生き残りのルール</a></li>
+          <li><a href="#ja-troubleshooting">トラブルシューティング</a></li>
+        </ol>
+      </nav>
+      <main>
+        <h1>Linxdot LD-1001でHome Assistant ― Debian、Docker、ECHONET Lite</h1>
+        <p class="byline">2026年11月に実際に構築した記録です。結末も含めて書きました。· 東京の実際の家から書いています。</p>
+        <p class="lede">眠っているLinxdot LD-1001（Heliumホットスポット）をHome Assistantのホストに変える方法です。Debianを書き込み、Dockerを入れ、Home Assistant（Container版）で日本のECHONET Lite機器をローカル制御し、Matter Hub経由でGoogle Homeの音声操作まで実現します。</p>
+
+        <h2 class="sec" id="ja-overview">1. 概要 ― まず正直な結論から</h2>
+        <p>LD-1001は小さなRockchipボードです。<strong>RK3566 CPU、メモリ2GB、eMMC 32GB</strong>、有線LAN、SDカードスロットもHDMIもありません。（Raspberry Pi CM4搭載は旧型のLD-1000で、別物です。）公式のHome Assistant OSイメージは無いため、構成はこうなります。</p>
+        <div class="arch"><b>Linxdot LD-1001</b> → Debian Linux → Docker → <b>Home Assistant (Container)</b> + Matter Hub</div>
+        <div class="callout warn"><span class="ct">書き込む前に必ず読んでください</span>
+          <p>我が家のボードは最初、本当に素晴らしく動きました。パナソニック エオリア4台がECHONET Liteで完全ローカルに動き、Matter HubでGoogle Homeの音声操作も復活しました。ところが持続的な書き込み負荷でフリーズし始め（2日で7回）、2026年11月下旬にはLinuxが起動する前にループして、二度と戻らなくなりました。原因はおそらく、余裕のないハードウェアで摩耗したeMMCです。重い作業を一度やり過ぎたことも効きました（§9参照）。</p>
+          <p>つまりこのガイドは、<strong>有能な暫定・実験用ホスト</strong>の作り方であって、永遠に使えるサーバーの作り方ではありません。家がHome Assistantに依存するなら、最初から本命を用意しましょう。ミニPCか、手持ちのWindows PCです（<a href="ha-windows-guide.html">Windows版ガイド</a>）。経緯の全体は<a href="ha-two-hosts.html">Home Assistantの2つの住まい</a>に書きました。そしてホストが何であれ、バックアップは早めに、こまめに外部へ（§10）。</p>
+        </div>
+        <p>うまくいけば、数ワットで静かに24時間動くHome Assistantが <code>http://&lt;its-IP&gt;:8123</code> で使えるようになります。</p>
+
+        <h2 class="sec" id="ja-before">2. 始める前に</h2>
+        <ul>
+          <li><strong>一方通行です。</strong>書き込むとeMMC上のLinxdot／Heliumファームウェアは消えます。Linxdot社は倒産しており、公式の復旧イメージはありません。HeliumのIDチップはハードウェアに残りますが、使われません。ホットスポットが何も稼がない以上、妥当な判断ではありますが、納得したうえで進めてください。</li>
+          <li><strong>安全網があります。</strong>RK3566チップにはMaskromというハードウェア復旧モードがあり、eMMCではなくチップ自体に入っています。書き込みに失敗しても、ほぼ必ずやり直せます。完全に文鎮化させるのはかなり難しいデバイスです。</li>
+          <li><strong>Windows PC</strong>が必要です。書き込みツールRKDevToolはWindows用です。</li>
+          <li><strong>USB-A → USB-Cの<em>データ</em>ケーブル。</strong>充電専用ケーブルは無言で失敗し、「何も起きない」原因の第1位です。ハブや変換アダプターを挟まず、直接つないでください。</li>
+          <li><strong>12V電源アダプター。</strong>このボードのUSB-Cは書き込み用データ専用で、給電はできません。</li>
+          <li><strong>ルーターへの有線LANケーブル。</strong>画面出力が無いため、書き込み後の作業はすべてネットワーク経由です。</li>
+          <li><strong>所要時間：</strong>初めてなら1.5〜2.5時間ほど。書き込みだけでも約40分かかります（約13分の書き込み×3回、§5）。どの段階で止めて、後日続けても構いません。</li>
+        </ul>
+
+        <h2 class="sec" id="ja-downloads">3. ダウンロード</h2>
+        <p>フォルダを1つ作り（例：<code>Desktop\Linxdot</code>）、4つのダウンロードをすべてそこに入れます。</p>
+        <ol class="steps">
+          <li><strong>LD-1001用Debianイメージ</strong> ― sicXnull/Debian-Helium-Minersプロジェクトの<a href="https://github.com/sicXnull/Debian-Helium-Miners/releases/download/1.0/LinxdotLD1001Bookworm.img.xz">LinxdotLD1001Bookworm.img.xz</a>。圧縮されているので、<code>.img</code>ファイルに展開します（そのフォルダでWindows Terminalを開いて <code>tar -xf LinxdotLD1001Bookworm.img.xz</code>、または7-Zip）。</li>
+          <li><strong>ローダーファイル</strong> ― Radxaの<a href="https://dl.radxa.com/rock3/images/loader/rock-3a/rk356x_spl_loader_ddr1056_v1.10.111.bin">rk356x_spl_loader_ddr1056_v1.10.111.bin</a>。</li>
+          <li><strong>RKDevTool v2.92</strong>と<strong>Rockchipドライバー</strong>（RKDriverAssistant）― どちらもRadxa wikiの<a href="https://wiki.radxa.com/Rock5/install/rockchip-flash-tools">Rockchip flash tools</a>ページ、「Option one: RKDevTool on Windows」の項目にリンクがあります。<strong>v2.92は我が家のボードで実証済みのバージョン</strong>です（初回起動と、その後の再書き込みの両方）。新しいバージョンでも動くかもしれませんが未実証なので、入手できるならv2.92を優先してください。</li>
+        </ol>
+        <h3>Debianイメージを3つに分割する</h3>
+        <p>展開した <code>.img</code> を1ファイルのまま書き込もうとしないでください。3,988,783,104バイト（3.71GiB）あり、RKDevToolが処理しきれません。我が家のボードで実際に成功した方法は、イメージを3つの断片に分けて書き込む方法です。まず分割します。分割サイズは<strong>正確に1,342,177,280バイト＝1280MiB（1.25GiB）</strong>でなければなりません。例えば7-Zipで <code>.img</code> を右クリック → <strong>Split file（分割）</strong> → <code>1280M</code> と指定し、できた <code>.001</code> / <code>.002</code> / <code>.003</code> を <code>part1.img</code> / <code>part2.img</code> / <code>part3.img</code> にリネームします。この正確な分割サイズを指定できるツールなら何でも構いません。</p>
+        <table>
+          <tr><th>断片</th><th>サイズ（バイト）</th></tr>
+          <tr><td><code>part1.img</code></td><td>1,342,177,280</td></tr>
+          <tr><td><code>part2.img</code></td><td>1,342,177,280</td></tr>
+          <tr><td><code>part3.img</code></td><td>1,304,428,544</td></tr>
+        </table>
+        <p><strong>書き込む前に確認：</strong>3つの断片の合計が、元の <code>LinxdotLD1001Bookworm.img</code> のサイズである<strong>3,988,783,104バイトちょうど</strong>になるはずです。合計が違えば分割に失敗しています。やり直してください。サイズの合わない断片を書き込んではいけません。</p>
+        <ul>
+          <li>RKDevToolを展開します。中身は <code>RKDevTool.exe</code> で、インストールは不要です。（中国語で開いたら、設定ファイルに言語設定があります。）</li>
+          <li>RKDriverAssistantを展開し、<code>DriverInstall.exe</code> を実行して<strong>Install Driver</strong>をクリックし、<strong>PCを再起動</strong>します。Linxdotをつなぐ前に済ませてください。ドライバーが無いとWindowsは何も認識しません。</li>
+          <li>ローダーの <code>.bin</code>、展開したDebianの <code>.img</code>、そして3つの断片ファイルは、作業後も保管してください。これらが復旧キットになります。</li>
+        </ul>
+
+        <h2 class="sec" id="ja-loader">4. Loaderモード</h2>
+        <ol class="steps">
+          <li>Linxdotの電源は抜いたままにします。</li>
+          <li>ケーブルをつなぎます。USB-C側をLinxdot背面の<strong>USB-Cポート</strong>（LANポートとDC INの間）へ、USB-A側をPCへ直接。</li>
+          <li><strong>背面の小さな丸いボタン</strong>（左端、USB-Aポートの隣。RESET／ペアボタン）を押し続けながら12V電源を入れ、<strong>5秒</strong>押し続けてから離します。</li>
+          <li>RKDevToolを確認します。ウィンドウ下部のバーに<strong>「Found One LOADER Device」</strong>と表示されれば成功です。LOADERではなくMASKROMでも問題ありません。</li>
+        </ol>
+        <p>「No Devices Found」の場合は、ケーブル（充電専用でないか）やUSBポートを変え、ドライバーのインストールとPC再起動を確認して、ボタンのタイミングをやり直してください。誰もが1〜2回やり直す工程です。</p>
+
+        <h2 class="sec" id="ja-flash">5. DebianをeMMCに書き込む</h2>
+        <p>これは我が家の実機で実証済みの手順です（初回起動と、その後の再書き込みの両方）。このガイドの初期稿にあった1ファイル書き込みでは<strong>ありません</strong>。RKDevToolは3.71GiBのファイルを処理しきれず、さらに初期状態の「Parameter」という名前の行から書き込むと「Download image OK」と表示されるのに起動可能なデータが置かれず、ボードはMaskromに戻ってしまいました。成功したのは、以下の3分割書き込みです。作業中RKDevTool（v2.92）は開いたまま、LinxdotはUSBでつないだままにします。</p>
+        <ol class="steps">
+          <li><strong>旧ファームウェアを消去</strong>（§4でLOADERと表示された場合のみ）：<strong>Advanced Function</strong>タブ → <strong>EraseAll</strong> → 完了まで待ちます。次にボードの電源を入れ直す（12Vを抜いて挿し直す）と、eMMCが空なので表示が<strong>「Found One MASKROM Device」</strong>になるはずです。§4の時点でMASKROMだった場合は、手順2へ進んでください。</li>
+          <li><strong>ローダーを送信：</strong>Advanced Functionタブで、<strong>Boot</strong>の横に <code>rk356x_spl_loader_ddr1056_v1.10.111.bin</code> を選択し、<strong>Download</strong>をクリックします。</li>
+          <li><strong>テスト：</strong><strong>TestDevice</strong>をクリックし、ログに「Test Device Success」と出ることを確認します。</li>
+          <li><strong>Download Imageタブの設定 ― ここが最重要です。</strong>1行目は<strong>チェックなし</strong>、2行目は<strong>チェックあり</strong>。2行目の<strong>Nameを「Parameter」から <code>image1</code> に変更</strong>してください。この変更が不可欠です。RKDevToolは「Parameter」という名前の行をパーティションファイルと誤認します。書き込みがOKと表示されるのに起動可能なものが残らないのは、まさにこれが原因です。あわせて<strong>Storage</strong> = <code>EMMC</code> とし、<strong>Write by Address</strong>にチェックを入れます。3つの断片すべてにこの同じ行を使い、毎回PathとAddressだけを変更します。</li>
+          <li><strong>part3 → part2 → part1 の順に書き込みます</strong>（part1が最後である理由は手順6）。各断片について、行の<strong>Path</strong>と<strong>Address</strong>を下表のとおり設定し、<strong>Run</strong>をクリックして、ログの最後に「Download image OK」が出るまで待ってから次へ進みます。
+            <table>
+              <tr><th>書き込み順</th><th>ファイル（Path）</th><th>Address</th></tr>
+              <tr><td>1回目</td><td><code>part3.img</code></td><td><code>0x00500000</code></td></tr>
+              <tr><td>2回目</td><td><code>part2.img</code></td><td><code>0x00280000</code></td></tr>
+              <tr><td>3回目（最後）</td><td><code>part1.img</code></td><td><code>0x00000000</code></td></tr>
+            </table>
+          </li>
+        </ol>
+        <div class="callout warn"><span class="ct">各書き込みは約13分、無言で進みます</span>
+          <p>1.25GiBの断片1つの書き込みには約<strong>13分</strong>かかり、RKDevToolは<strong>最後のOK表示までログに何も出しません</strong>。ログが空でもフリーズではありません。何も抜かず、Runを再度クリックせず、ただ待ってください。3つの書き込み合計で約40分を見込んでください。</p>
+          <p>断片と断片の間で、ローダーのセッションが切れたり、ボードが「No Devices Found」やMASKROMに戻ったりすることがあります。復旧可能で、書き込み済みの断片が消えることはありません。ボタンの手順（§4）でLoaderモードに入り直し、<strong>Advanced Function → Boot → Download</strong>（手順2）を再実行し、Download Imageの行が <code>image1</code> / <code>EMMC</code> / Write by Address のままであることを確認して、次の断片へ進んでください。</p>
+        </div>
+        <ol class="steps" start="6">
+          <li><strong>part1を最後にする理由：</strong>part1にはブート領域が含まれており、それが書き込まれた瞬間にボードが自分で再起動します。したがってpart1の後にRKDevToolが<strong>「No Devices Found」と表示するのは、エラーではなく成功のサイン</strong>です。</li>
+          <li>RKDevToolを閉じ、USB-Cケーブルと電源を抜きます。ルーターへ有線LANをつなぎ、電源を入れ直して2〜3分待ちます。これでDebianがeMMCから起動します。</li>
+        </ol>
+
+        <h2 class="sec" id="ja-login">6. 最初のログイン</h2>
+        <ol class="steps">
+          <li>ルーターの接続機器一覧（またはFingのようなスマホアプリ）でボードのIPアドレスを確認します。ヒント：ルーターでDHCP予約をしておくと、アドレスが変わりません。</li>
+          <li>SSHでログインします。WindowsにはSSHが標準搭載されています。Windows Terminal（またはPowerShell）を開いて：</li>
+        </ol>
+        <div class="codewrap"><pre><code>ssh root@&lt;its-IP&gt;</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <p>初回は「Are you sure you want to continue connecting?」と聞かれるので <code>yes</code> と入力します。イメージの初期パスワードは <code>1234</code> です。</p>
+        <div class="callout warn"><span class="ct">パスワードは即座に変更</span>
+          <p>すぐに <code>passwd</code> を実行し、新しいパスワードをパスワードマネージャーに保存してください。初期パスワードは公開情報です。</p>
+        </div>
+        <p>タイムゾーンを設定し（例：日本）、パッケージ一覧を更新します。</p>
+        <div class="codewrap"><pre><code>timedatectl set-timezone Asia/Tokyo
+apt update</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <p><code>apt update</code> は問題ありません。ただしこのイメージでは<strong>カーネルを絶対にアップグレードしない</strong>でください。Debianプロジェクト自身の警告です。アップグレードでカーネルのパッケージが提示されたら、スキップしてください。</p>
+
+        <h2 class="sec" id="ja-swap-docker">7. スワップ＋Docker</h2>
+        <p>メモリが2GBしかないため、重い作業の<em>前に</em>2GBのスワップファイルを追加します。メモリ不足でプロセスが死ぬ代わりに、緩やかに劣化するだけにできます。</p>
+        <div class="codewrap"><pre><code>fallocate -l 2G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' &gt;&gt; /etc/fstab
+swapon --show</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <div class="callout warn"><span class="ct">スワップは保険であって、日常ではありません</span>
+          <p>スワップファイルはeMMC上にあり、<strong>このeMMCは持続的な書き込みを嫌います</strong>。我が家のボードを摩耗させたのはまさにそれです。スワップは緊急用です。常時スワップしているなら、負荷がボードに対して大き過ぎます。（圧縮RAMスワップのzramは、eMMCに優しい第一防衛線として検討の価値があります。）</p>
+        </div>
+        <p>公式のインストールスクリプトでDockerを入れ、動作確認をします。</p>
+        <div class="codewrap"><pre><code>curl -fsSL https://get.docker.com | sh
+docker run --rm hello-world</code></pre><button class="copybtn" type="button">コピー</button></div>
+
+        <h2 class="sec" id="ja-ha">8. Home Assistant</h2>
+        <p>設定フォルダを作り、<code>/root</code> に <code>docker-compose.yml</code> を以下の内容で作成します（タイムゾーンは自分の地域に合わせてください）。</p>
+        <div class="codewrap"><pre><code>mkdir -p /root/homeassistant
+nano /root/docker-compose.yml</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <div class="codewrap"><pre><code>services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    network_mode: host
+    privileged: true
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Tokyo
+    volumes:
+      - /root/homeassistant:/config</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <p><code>network_mode: host</code> は飾りではありません。ECHONET Liteの機器検出はLANマルチキャストを使うため、コンテナが家庭内ネットワークに直接参加している必要があります。</p>
+        <div class="codewrap"><pre><code>cd /root
+docker compose up -d</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <p>初回起動時はイメージをダウンロードするので、数分かかります。そして、この種のダウンロードを二度と繰り返す前に§9の警告を読んでください。起動したらブラウザで <code>http://&lt;its-IP&gt;:8123</code> を開き、ウェルカム画面を待って、オーナーアカウントを作成します。</p>
+        <ul>
+          <li><strong>Container版の注意：</strong>アドオンストアもSupervisorもありません。この用途では問題ありません。ECHONET LiteやSolcastのようなカスタム統合は<a href="https://hacs.xyz/">HACS</a>経由で入れます。</li>
+          <li><strong>Home Assistantの更新：</strong>教科書的な方法は <code>docker compose pull</code> の後に <code>docker compose up -d</code> ですが、このボードではまず§9を読んでください。安全な更新は、Home Assistantを止めた状態でcrane方式を使うことです。</li>
+        </ul>
+
+        <h2 class="sec" id="ja-echonet-matter">9. ECHONET Lite＋Matter Hub</h2>
+        <p><strong>ECHONET Lite。</strong>Home Assistant内にHACSを入れ、<a href="https://github.com/sayurin/hems_echonet_lite">sayurin「HEMS Echonet Lite」</a>統合を追加します。LAN上のECHONET Lite機器を自動検出します。我が家ではパナソニック エオリア4台とリンナイの給湯システムが、メーカーのクラウドなしで完全ローカルに動きました。絶対のルールが1つ：<strong>ECHONET統合を2つ同時に入れない</strong>こと。同じ機器を2つの統合がポーリングすると、デバッグが地獄のような奇妙な挙動を生みます。</p>
+        <p><strong>Matter Hub。</strong><a href="https://github.com/riddix/home-assistant-matter-hub">RiDDiX Home Assistant Matter Hub</a>はHome AssistantのエンティティをMatterに橋渡しします。我が家のエアコンが、メーカーのクラウド連携終了後にGoogle Home音声操作を取り戻せたのはこれのおかげです。2つ目のコンテナとして動きます（ホストネットワーク、Web UIはポート8482、専用データフォルダあり。Home Assistantの設定内には含まれないので、別途バックアップしてください）。Home Assistantで専用の長期アクセストークンを発行し（プロフィール → セキュリティ）、HTTP認証は最初から有効にし、トークンは決して共有しないでください。Matter Hub設定の詳しい手順は<a href="ha-windows-guide.html">Windows版ガイド</a>にあり、コンテナ側の考え方はこちらでも同じです。</p>
+        <div class="callout warn"><span class="ct">ボードを失った教訓：大きなイメージをボードでpullしない</span>
+          <p>我が家のボードの致命傷は、<em>Home Assistant稼働中</em>にMatter Hubイメージを <code>docker pull</code> したことでした。数百MBのダウンロードと展開が2GBのボードとeMMCを痛めつけ、二度と正常に起動しなくなりました。トラブルシューティング中の度重なる電源の強制断が、とどめを刺しました。</p>
+          <p><strong>初回以降のすべてのイメージの安全な入手方法：</strong>PCで<a href="https://github.com/google/go-containerregistry/tree/main/cmd/crane">crane</a>を使ってダウンロードし、Home Assistantを止めた状態でtarをコピーして、ボードで <code>docker load</code> します。</p>
+        </div>
+        <div class="codewrap"><pre><code># PC側（craneインストール済み）:
+crane pull ghcr.io/home-assistant/home-assistant:stable home-assistant.tar
+scp home-assistant.tar root@&lt;its-IP&gt;:/root/
+
+# ボード側、Home Assistant停止中:
+docker stop homeassistant
+docker load -i /root/home-assistant.tar
+cd /root &amp;&amp; docker compose up -d
+rm /root/home-assistant.tar</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <p>Matter Hubイメージ（<code>ghcr.io/riddix/home-assistant-matter-hub</code>）も、他の重い作業も同じです。一度に1つだけ、Home Assistant稼働中は重い作業をしないこと。</p>
+
+        <h2 class="sec" id="ja-survival">10. 生き残りのルール</h2>
+        <p>この章はすべて、約1週間で痛い目を見て学んだことです。守ればボードにも勝ち目があります。無視すれば、我が家の11月を再演することになります。</p>
+        <ul class="checklist">
+          <li><strong>バックアップはその日のうちに外部へ。</strong>大切なものを作った日は、Home Assistantのバックアップ（設定 → システム → バックアップ）を取って別のマシンへコピーし、大きな変更の前にも繰り返してください。ファイルのコピーはHome Assistantを止めてから（<code>docker stop homeassistant</code> → コピー → <code>docker start homeassistant</code>）。負荷中にバックアップをコピーしただけで、我が家のボードは一度フリーズしました。壊れる前日に取ったバックアップがあったからこそ、再構築は1週間ではなく半日で済みました。</li>
+          <li><strong>レコーダーの書き込みを減らす。</strong><code>configuration.yaml</code> でコミット間隔を長くし、履歴データベースがeMMCに触れる頻度を下げてから、Home Assistantを再起動します。</li>
+        </ul>
+        <div class="codewrap"><pre><code>recorder:
+  commit_interval: 60</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <ul class="checklist">
+          <li><strong>設定はPCで編集してコピーする。</strong>エディタのサーバーやIDEツールをボードに入れないでください。そのインストールこそ、ボードを殺す持続的書き込み作業です。</li>
+          <li><strong>TailscaleのDNSの罠。</strong>リモートアクセスにTailscaleを使うなら、インストール直後に <code>tailscale set --accept-dns=false</code> を実行してください。有効なままだとMagicDNSが <code>/etc/resolv.conf</code> を書き換え、このイメージでは名前解決がデッドロックすることがあります。</li>
+          <li><strong>リアルタイムクロックが無い。</strong>RTC電池が無く、イメージにも時刻同期が入っていないため、停電後は数か月過去の日付で起動することがあります。TLS（Tailscale含む）が壊れる原因です。停電後は <code>date</code> を確認してください。HTTPのDateヘッダーから時刻を設定する小さな起動時同期サービスが、恒久的な対処になります。</li>
+          <li><strong>USBストレージは動きません。</strong>このイメージではUSBホストコントローラー（dwc3）が初期化されず、ドライブが現れることはありません。USBスワップ、USBバックアップ、Zigbeeドングルをこのボードで計画しないでください。</li>
+          <li><strong>2GBを尊重する。</strong>Home Assistant＋統合数個なら快適です。FrigateもカメラAIも無し。それはミニPCの仕事です。レコーダーの履歴は控えめに（年単位ではなく週単位）、時々ディスク空き容量を確認してください。32GBは、それで十分足ります。</li>
+          <li><strong>LoRa無線は使わない。</strong>その帯域は日本で認証されていないため、日本ではオフのままにしなければなりません。</li>
+          <li><strong>カーネルをアップグレードしない</strong>（§6）、<strong>ボードで <code>docker pull</code> しない</strong>（§9）。この2つが他すべてを守ります。</li>
+        </ul>
+
+        <h2 class="sec" id="ja-troubleshooting">11. トラブルシューティング</h2>
+        <table>
+          <tr><th style="width:38%">症状</th><th>考えられる原因と対処</th></tr>
+          <tr><td>RKDevToolが「No Devices Found」</td><td>ドライバー未インストール（またはPC未再起動）、充電専用ケーブル、USBハブ経由、ボタンのタイミング。ドライバーを先に入れ、データケーブルで直接つなぎ、§4をやり直してください。</td></tr>
+          <tr><td>書き込み後もMaskromのまま／起動しない</td><td>ブート領域が書き込まれていません。ほぼ確実に行名の罠です。Download Imageの行名が「Parameter」のままだと、RKDevToolはOKと表示しながら起動可能なデータを置きません。行名を <code>image1</code> に変更し、part3 → part2 → part1 の順に3つすべてを書き直してください（§5）。</td></tr>
+          <tr><td>書き込みが止まったように見え、ログが完全に空</td><td>正常です。1.25GiBの断片ごとに、最後のOK表示までログ出力なしで約13分かかります（§5）。待ち切ってください。抜いたりRunを再クリックしたりしないこと。</td></tr>
+          <tr><td>part1を書き込んだ直後に「No Devices Found」</td><td>想定どおりで、成功のサインです。part1にはブート領域が含まれ、書き込まれた瞬間にボードが自分で再起動します（§5）。有線LANと電源をつなぎ、2〜3分待って、ネットワーク上で探してください（§6）。</td></tr>
+          <tr><td>断片の間でボードが切断される（No Devices／MASKROM）</td><td>ローダーのセッションが切れました。書き込み済みの断片はそのまま残ります。ボタンの手順（§4）でLoaderモードに入り直し、Advanced Function → Boot → Downloadを再実行し、行が <code>image1</code> / <code>EMMC</code> / Write by Address のままか確認して、次の断片へ進んでください（§5）。</td></tr>
+          <tr><td>書き込みがエラーで途中で止まる</td><td>ケーブルやポートの品質。良いケーブル、別のポートで再書き込みを。Maskromはチップ内にあるので生き残ります。</td></tr>
+          <tr><td>Debianのパスワードを忘れた</td><td>再書き込み（§5）。外部に保存したHome Assistantバックアップが残りを復元します。§10が存在する理由の1つです。</td></tr>
+          <tr><td>全部同時にフリーズ（HA、SSH、Hub）、ジャーナルにエラーなし</td><td>書き込み負荷下での、このハードウェア特有のフリーズです。電源を1回入れ直し、丸10分待ち、<strong>2回目の起動</strong>で戻ることを想定してください。フリーズが繰り返すなら、ボードのデバッグはやめて、外部バックアップを別のホスト（ミニPCか<a href="ha-windows-guide.html">Windows PC</a>）に復元し、引退させてください。</td></tr>
+          <tr><td>再起動後に時刻がずれ、DNSも死んでいる</td><td>RTC無し（§10）に、TailscaleのDNS書き換えが重なった可能性があります。まず <code>date</code> と <code>/etc/resolv.conf</code> を確認し、時刻を直して <code>tailscale set --accept-dns=false</code> を実行してください。</td></tr>
+          <tr><td>USBドライブが現れない</td><td>このイメージでは正常です。USBホストコントローラーが初期化されません（§10）。ドライブのせいではありません。</td></tr>
+          <tr><td>ECHONET機器が検出されない</td><td>コンテナが本当に <code>network_mode: host</code> か、ボードと機器が同じLAN上かを確認してください。ECHONET統合が1つだけ入っていることも確認を。</td></tr>
+        </table>
+        <footer>
+          <p>2026年11月に実際のLD-1001で構築・検証しました。ボードは同月、稼働中に壊れたため、§1と§10はこのような書き方になっています。出典とクレジット：<a href="https://github.com/sicXnull/Debian-Helium-Miners">sicXnull/Debian-Helium-Miners</a>（Debianイメージ、初期ログイン、カーネルの警告。§3／§5の分割書き込み手順は、1ファイル書き込みが失敗した後に我が家のボードで実証したものです）、<a href="https://wiki.radxa.com/Rock5/install/rockchip-flash-tools">Radxa wiki</a>（RKDevTool、ドライバー、ローダー）、Crankk LD-1001 wiki（ハードウェア仕様）、<a href="https://github.com/sayurin/hems_echonet_lite">sayurin/hems_echonet_lite</a>（ECHONET Lite）、<a href="https://github.com/riddix/home-assistant-matter-hub">RiDDiX/home-assistant-matter-hub</a>（Matter Hub）。背景はこちら：<a href="ha-two-hosts.html">Home Assistantの2つの住まい</a>。</p>
+        </footer>
+      </main>
+    </div>
+    </div>
+
+    <!-- Share row is injected here by script.js (X / LINE / copy link) -->
+    <div style="max-width:1180px;margin:0 auto;padding:0 1rem 3rem">
+      <div data-share-row></div>
+      <a class="back-home" href="./"><span class="lang-en">← Back to Home Energy in Tokyo</span><span class="lang-ja">← トップページへ戻る</span></a>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      // Copy buttons on code blocks (language comes from body[data-lang]).
+      document.querySelectorAll('.copybtn').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var code = btn.parentElement.querySelector('pre code');
+          var text = code ? code.innerText : '';
+          function done(){
+            var old = btn.textContent;
+            btn.textContent = document.body.getAttribute('data-lang') === 'ja' ? 'コピーしました' : 'Copied';
+            setTimeout(function(){ btn.textContent = old; }, 1600);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch(e) {}
+            document.body.removeChild(ta); done();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

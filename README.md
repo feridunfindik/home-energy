@@ -10,6 +10,9 @@ framework, no tracking — open `index.html` in a browser to preview.
 - `index.html` — homepage (English + Japanese toggle)
 - `ha-windows-guide.html` — guide: Home Assistant on a Windows PC
   (WSL + Docker, ECHONET Lite, Matter Hub), EN/JA, 14 sections
+- `ha-linxdot-guide.html` — guide: Home Assistant on a Linxdot LD-1001
+  (Debian + Docker, ECHONET Lite, Matter Hub; interim/experiment host —
+  verdict and survival rules included), EN/JA, 11 sections
 - `ha-two-hosts.html` — post: Linxdot board vs Windows PC as HA host
 - `economics.html` — post: system cost, subsidies, payback estimate
 - `outlander.html` — post: why a plug-in hybrid
