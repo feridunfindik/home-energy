@@ -62,7 +62,7 @@
     (isHome ? "Share this site:" : "Share / discuss:") + '</span>' +
     '<span class="lang-ja">' +
     (isHome ? "このサイトをシェア:" : "シェア・コメント:") + '</span></span>' +
-    '<a class="share-btn share-x" target="_blank" rel="noopener">𝕏 X</a>' +
+    '<a class="share-btn share-x" target="_blank" rel="noopener" aria-label="Share on X">𝕏</a>' +
     '<a class="share-btn share-line" target="_blank" rel="noopener">LINE</a>' +
     '<button type="button" class="share-btn share-copy">' +
     '<span class="lang-en">Copy link</span><span class="lang-ja">リンクをコピー</span></button>';
@@ -79,9 +79,11 @@
   function refresh() {
     var lang = document.body.getAttribute("data-lang") || "en";
     var text = titleFor(lang);
-    row.querySelector(".share-x").href =
+    var xBtn = row.querySelector(".share-x");
+    xBtn.href =
       "https://x.com/intent/post?text=" + encodeURIComponent(text) +
       "&url=" + encodeURIComponent(url) + "&hashtags=HomeEnergyTokyo";
+    xBtn.setAttribute("aria-label", lang === "ja" ? "Xでシェア" : "Share on X");
     row.querySelector(".share-line").href =
       "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(url);
   }
