@@ -135,3 +135,5 @@ table.compare th { background: #fdf0dd; }
 .share-x { background: #000; color: #fff; border-color: #000; }
 .share-line { background: #06c755; color: #fff; border-color: #06c755; }
 .share-btn:hover { opacity: 0.85; }
+/* Homepage variant: sits at the end of <main>, above the footer. */
+.share-row-home { margin-bottom: 8px; }

@@ -1,0 +1,617 @@
+<!doctype html>
+<!--
+  Guide: Home Assistant on a Windows PC (WSL + Docker, ECHONET Lite,
+  Matter Hub), English + Japanese. Adapted 6 Dec 2026 from the reviewed
+  draft; wording unchanged. This page keeps its own styles (contents
+  sidebar, code blocks) but shares script.js with the rest of the site
+  for the language toggle and the share row.
+  Privacy: placeholder SSID/example IPs only; no address, network names,
+  real IPs, tokens, passwords or family details.
+-->
+<html lang="en" data-title-ja="Windows PCでHome Assistant ― WSL＋Docker、ECHONET LiteとMatter Hub | Home Energy in Tokyo">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Run Home Assistant on a Windows PC you already own: WSL Ubuntu, Docker Engine (not Docker Desktop), ECHONET Lite air conditioners, Matter Hub voice control, autostart only at home. English and Japanese." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <title>Home Assistant on a Windows PC — WSL + Docker, ECHONET Lite &amp; Matter Hub</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      :root{
+        --bg:#f7f8f9; --surface:#ffffff; --surface2:#eef1f3; --ink:#1c2733; --ink2:#4c5a68;
+        --line:#d8dee3; --accent:#0b6e99; --accent-ink:#ffffff; --code-bg:#14202b; --code-ink:#dbe7ef;
+        --warn-bg:#fdf3e0; --warn-line:#d99a26; --warn-ink:#6b4a08; --ok-bg:#e7f4ec; --ok-line:#3d8a5a; --ok-ink:#1f5636;
+        --toc-bg:#ffffff;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#10161c; --surface:#18222c; --surface2:#1f2c38; --ink:#e6edf2; --ink2:#a9bac7;
+          --line:#2c3d4b; --accent:#4db8e8; --accent-ink:#0b1c28; --code-bg:#0a1118; --code-ink:#d3e4ef;
+          --warn-bg:#3a2d10; --warn-line:#d99a26; --warn-ink:#f2d492; --ok-bg:#173325; --ok-line:#3d8a5a; --ok-ink:#a9dcc0;
+          --toc-bg:#18222c;
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+      body{margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Segoe UI",system-ui,-apple-system,sans-serif;
+        line-height:1.65;font-size:16px}
+      a{color:var(--accent)}
+      .topbar{position:sticky;top:0;z-index:30;background:var(--toc-bg);border-bottom:1px solid var(--line)}
+      .topbar-in{max-width:1180px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+      .topbar .brand{font-weight:700;font-size:.95rem;margin-right:auto}
+      .lang-toggle{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+      .lang-toggle button{border:0;background:transparent;color:var(--ink2);padding:.45rem .9rem;font-size:.9rem;cursor:pointer;font-weight:600}
+      .lang-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+      .layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:2rem;padding:1.5rem 1rem 4rem}
+      nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;background:var(--toc-bg);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+      nav.toc h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:.1rem 0 .6rem}
+      nav.toc ol{margin:0;padding-left:1.15rem}
+      nav.toc li{margin:.32rem 0;font-size:.9rem}
+      nav.toc a{color:var(--ink);text-decoration:none}
+      nav.toc a:hover{color:var(--accent);text-decoration:underline}
+      @media (max-width:820px){
+        .layout{grid-template-columns:1fr;gap:1rem}
+        nav.toc{position:static;max-height:none}
+      }
+      main{min-width:0}
+      h1{font-size:1.85rem;line-height:1.3;margin:.2rem 0 .6rem}
+      h2.sec{font-size:1.35rem;margin:2.6rem 0 .7rem;padding-top:.4rem;border-top:2px solid var(--line);padding-top:1.4rem}
+      h2.sec:first-of-type{border-top:0;padding-top:.4rem}
+      h3{font-size:1.08rem;margin:1.5rem 0 .5rem}
+      p{margin:.6rem 0}
+      ul,ol.steps{margin:.5rem 0 .8rem;padding-left:1.4rem}
+      li{margin:.3rem 0}
+      .lede{font-size:1.08rem;color:var(--ink2)}
+      .byline{color:var(--ink2);font-size:.9rem}
+      .arch{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;margin:1rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;line-height:1.9;overflow-x:auto;white-space:nowrap}
+      .arch b{color:var(--accent)}
+      .codewrap{position:relative;margin:.8rem 0 1.1rem}
+      pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:1rem 1rem;padding-right:4.2rem;overflow-x:auto;font-size:.85rem;line-height:1.55;margin:0}
+      pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+      .copybtn{position:absolute;top:.5rem;right:.5rem;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:.35rem .7rem;font-size:.8rem;cursor:pointer;min-height:2.25rem}
+      .copybtn:active{transform:translateY(1px)}
+      .callout{border-radius:10px;padding:.85rem 1rem;margin:1rem 0;border:1px solid}
+      .callout.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
+      .callout.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+      .callout .ct{font-weight:700;display:block;margin-bottom:.25rem}
+      .callout p{margin:.3rem 0}
+      table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;background:var(--surface);font-size:.93rem}
+      th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+      th{background:var(--surface2)}
+      td code,p code,li code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--surface2);border-radius:4px;padding:.05em .3em}
+      pre code{background:transparent;padding:0}
+      .checklist{list-style:none;padding-left:0}
+      .checklist li{padding-left:1.7rem;position:relative}
+      .checklist li::before{content:"✓";position:absolute;left:.35rem;color:var(--ok-line);font-weight:700}
+      footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;color:var(--ink2);font-size:.88rem}
+      .lang-ja{display:none}
+      body[data-lang="ja"] .lang-ja{display:block}
+      body[data-lang="ja"] .lang-en{display:none}
+      /* Share row (injected by script.js): spans stay inline in the row */
+      .share-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+      .share-label{color:var(--ink2);font-size:.92rem}
+      .share-btn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 16px;font-size:.92rem;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit}
+      .share-x{background:#000;color:#fff;border-color:#000}
+      .share-line{background:#06c755;color:#fff;border-color:#06c755}
+      .share-btn:hover{opacity:.85}
+      .share-row .lang-en,body[data-lang="ja"] .share-row .lang-ja,
+      .back-home .lang-en,body[data-lang="ja"] .back-home .lang-ja{display:inline}
+      body[data-lang="ja"] .share-row .lang-en,
+      body[data-lang="ja"] .back-home .lang-en{display:none}
+      .back-home{display:inline-block;margin-top:22px}
+      .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-in">
+        <a class="brand" href="./" style="color:inherit;text-decoration:none"><span class="lang-en">⚡ Home Energy in Tokyo</span><span class="lang-ja">⚡ Home Energy in Tokyo</span></a>
+        <div class="lang-toggle" role="group" aria-label="Language / 言語">
+          <button type="button" data-set-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ENGLISH ================= -->
+    <div class="lang-en">
+    <div class="layout">
+      <nav class="toc" aria-label="Table of contents">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#en-overview">Overview</a></li>
+          <li><a href="#en-prereq">Prerequisites</a></li>
+          <li><a href="#en-notdesktop">Why not Docker Desktop</a></li>
+          <li><a href="#en-wsl">WSL Ubuntu + mirrored networking</a></li>
+          <li><a href="#en-docker">Docker Engine inside Ubuntu</a></li>
+          <li><a href="#en-ha">Home Assistant container</a></li>
+          <li><a href="#en-firewall">Windows firewall rules</a></li>
+          <li><a href="#en-echonet">ECHONET Lite in HA</a></li>
+          <li><a href="#en-matter">Matter Hub → Google Home</a></li>
+          <li><a href="#en-autostart">Autostart only at home</a></li>
+          <li><a href="#en-buttons">Start / Stop buttons</a></li>
+          <li><a href="#en-remote">Remote access</a></li>
+          <li><a href="#en-gotchas">Gotchas</a></li>
+          <li><a href="#en-security">Security checklist</a></li>
+        </ol>
+      </nav>
+      <main>
+        <h1>Home Assistant on a Windows PC — WSL + Docker, ECHONET Lite &amp; Matter Hub</h1>
+        <p class="byline">A field guide from a working setup, built and proven in December 2026. Tested on a Surface Pro 6 (8 GB RAM); any Windows 11 PC should work. · Written from a real Tokyo home.</p>
+
+        <h2 class="sec" id="en-overview">1. Overview</h2>
+        <p class="lede">This guide runs Home Assistant on a Windows PC you already own — no Raspberry Pi, no Home Assistant OS — and gets two things working that are unusually hard on Windows: Japanese <strong>ECHONET Lite</strong> devices, and <strong>Google Home voice control</strong> for air conditioners whose cloud link was discontinued.</p>
+        <div class="arch">
+          Windows 11 PC<br>
+          &nbsp;&nbsp;└─ <b>WSL2 Ubuntu</b> (mirrored networking, systemd)<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <b>Docker Engine</b><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <b>Home Assistant</b> container — <code>--network host</code><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <b>Matter Hub</b> container — <code>--network host</code>
+        </div>
+        <p>What you end up with:</p>
+        <ul>
+          <li><strong>ECHONET Lite devices in Home Assistant</strong> — Panasonic Eolia air conditioners and a Rinnai water heater / floor-heating system, discovered automatically on your LAN.</li>
+          <li><strong>Voice control restored</strong> — the same air conditioners exposed to Google Home over Matter, so “OK Google, turn on the living room AC” works again.</li>
+          <li><strong>Autostart only at home</strong> — HA starts by itself when you log on to Windows <em>on your home Wi-Fi</em>, and stays off everywhere else.</li>
+          <li><strong>Desktop Start / Stop buttons</strong> for manual control.</li>
+        </ul>
+        <div class="callout ok"><span class="ct">Honest note</span>
+          <p>A dedicated mini PC is still the nicer 24/7 host: it sips power and never travels. Treat this setup as a great interim or secondary option that uses a PC you already have — which is exactly how it started life here.</p>
+        </div>
+
+        <h2 class="sec" id="en-prereq">2. Prerequisites</h2>
+        <ul>
+          <li>A Windows 11 PC, with administrator rights on it.</li>
+          <li>ECHONET Lite devices on the same LAN (e.g. Panasonic Eolia air conditioners, a Rinnai water heater).</li>
+          <li>Optional: Google Home speakers, for voice control via Matter Hub.</li>
+          <li>Optional: a <a href="https://tailscale.com/">Tailscale</a> account, for safe remote access.</li>
+        </ul>
+
+        <h2 class="sec" id="en-notdesktop">3. Why NOT Docker Desktop</h2>
+        <p>Docker Desktop is the obvious first try — and for ECHONET Lite it is a <strong>proven dead end</strong>. We hit this wall ourselves:</p>
+        <ul>
+          <li>Containers run behind Desktop’s internal NAT, so on your LAN they appear with a source address like <code>192.168.65.3</code> — an address no real device can reply to.</li>
+          <li>Docker Desktop <strong>ignores WSL mirrored networking</strong>, so the usual fix doesn’t apply.</li>
+          <li>Publishing UDP port 3610 does <strong>not</strong> fix discovery or replies.</li>
+        </ul>
+        <p>ECHONET Lite needs the container to be <em>truly on the LAN</em>: discovery is multicast, and devices send their UDP replies to your real address. The working recipe is <strong>Docker Engine installed inside WSL Ubuntu + mirrored networking + <code>--network host</code></strong>. That is what the rest of this guide builds.</p>
+
+        <h2 class="sec" id="en-wsl">4. WSL Ubuntu + mirrored networking</h2>
+        <ol class="steps">
+          <li>Install Ubuntu from the Microsoft Store, or in PowerShell:
+            <div class="codewrap"><pre><code>wsl --install -d Ubuntu</code></pre><button class="copybtn" type="button">Copy</button></div>
+          </li>
+          <li>Enable systemd inside Ubuntu. Edit <code>/etc/wsl.conf</code> so it contains:
+            <div class="codewrap"><pre><code>[boot]
+systemd=true</code></pre><button class="copybtn" type="button">Copy</button></div>
+            <p>systemd is what lets the Docker service start automatically whenever Ubuntu boots.</p>
+          </li>
+          <li>Create <code>C:\Users\&lt;you&gt;\.wslconfig</code> with exactly this content:
+            <div class="codewrap"><pre><code>[wsl2]
+networkingMode=mirrored</code></pre><button class="copybtn" type="button">Copy</button></div>
+          </li>
+          <li>Apply it (this shuts WSL down completely; it restarts on next launch):
+            <div class="codewrap"><pre><code>wsl --shutdown</code></pre><button class="copybtn" type="button">Copy</button></div>
+          </li>
+        </ol>
+        <p><strong>Why mirrored mode matters:</strong> it makes Ubuntu share the PC’s LAN identity and IP address instead of hiding behind NAT. That is precisely what ECHONET Lite, Matter and mDNS need — and the piece Docker Desktop won’t give you.</p>
+
+        <h2 class="sec" id="en-docker">5. Docker Engine inside Ubuntu</h2>
+        <p>Install Docker Engine (not Desktop) inside Ubuntu using Docker’s convenience script:</p>
+        <div class="codewrap"><pre><code>curl -fsSL https://get.docker.com | sudo sh</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <p>Verify the service is enabled, so it starts with Ubuntu:</p>
+        <div class="codewrap"><pre><code>systemctl is-enabled docker</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <p>It must answer <code>enabled</code>. Optional but convenient — let your normal user run Docker without <code>sudo</code>, then log out of Ubuntu and back in:</p>
+        <div class="codewrap"><pre><code>sudo usermod -aG docker $USER</code></pre><button class="copybtn" type="button">Copy</button></div>
+
+        <h2 class="sec" id="en-ha">6. Home Assistant container</h2>
+        <div class="codewrap"><pre><code>docker run -d --name homeassistant --restart unless-stopped --network host -e TZ=Asia/Tokyo -v ~/homeassistant:/config homeassistant/home-assistant:stable</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <ul>
+          <li>On the PC itself, open <code>http://localhost:8123</code>.</li>
+          <li>From your phone, open <code>http://192.168.1.50:8123</code> — using <em>your</em> PC’s LAN address — after adding the firewall rules in the next section.</li>
+        </ul>
+        <div class="callout warn"><span class="ct">Hairpin quirk</span>
+          <p>The PC often cannot open its own LAN address. That is normal (NAT hairpinning). Use <code>localhost</code> on the PC and the LAN address on the phone — don’t debug a problem that isn’t one.</p>
+        </div>
+
+        <h2 class="sec" id="en-firewall">7. Windows Hyper-V firewall rules</h2>
+        <p>WSL2’s mirrored networking still sits behind the Windows Hyper-V firewall. Without explicit allow rules, phones on your LAN cannot reach Home Assistant, and Matter / mDNS break. Run these in an <strong>administrator PowerShell</strong>. The WSL2 VMCreatorId is <code>{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}</code>.</p>
+        <div class="codewrap"><pre><code>New-NetFirewallHyperVRule -DisplayName "HA-TCP-8123" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol TCP -LocalPorts 8123 -Action Allow
+New-NetFirewallHyperVRule -DisplayName "HAMH-TCP-8482" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol TCP -LocalPorts 8482 -Action Allow
+New-NetFirewallHyperVRule -DisplayName "MDNS-UDP-5353" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol UDP -LocalPorts 5353 -Action Allow
+New-NetFirewallHyperVRule -DisplayName "Matter-TCP-5540" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol TCP -LocalPorts 5540 -Action Allow
+New-NetFirewallHyperVRule -DisplayName "Matter-UDP-5540" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol UDP -LocalPorts 5540 -Action Allow
+New-NetFirewallHyperVRule -DisplayName "ECHONET-UDP-3610" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol UDP -LocalPorts 3610 -Action Allow</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <table>
+          <tr><th>Port</th><th>Protocol</th><th>Used by</th></tr>
+          <tr><td>8123</td><td>TCP</td><td>Home Assistant</td></tr>
+          <tr><td>8482</td><td>TCP</td><td>Matter Hub web UI</td></tr>
+          <tr><td>5353</td><td>UDP</td><td>mDNS (discovery)</td></tr>
+          <tr><td>5540</td><td>TCP + UDP</td><td>Matter</td></tr>
+          <tr><td>3610</td><td>UDP</td><td>ECHONET Lite replies</td></tr>
+        </table>
+
+        <h2 class="sec" id="en-echonet">8. ECHONET Lite in Home Assistant</h2>
+        <p>Install sayurin’s <strong>“HEMS Echonet Lite”</strong> integration (<a href="https://github.com/sayurin/hems_echonet_lite">github.com/sayurin/hems_echonet_lite</a>) — it appears in HA’s built-in Marketplace on recent versions, or via HACS on older ones. Add the integration and let auto-discovery run: it finds the Eolia air conditioners and the Rinnai system — water heater, floor-heating switches, and gas/water meters.</p>
+        <div class="callout warn"><span class="ct">Two warnings</span>
+          <p>Never run two ECHONET integrations at the same time — they fight over the same UDP port and both misbehave. And don’t worry about your home’s HEMS controller: ECHONET Lite is multi-controller by design, so HA coexists with it.</p>
+        </div>
+
+        <h2 class="sec" id="en-matter">9. Matter Hub → Google Home voice control</h2>
+        <p>Panasonic discontinued Eolia’s Google Home link. <a href="https://github.com/riddix/home-assistant-matter-hub">Home Assistant Matter Hub</a> (the maintained RiDDiX fork) restores voice control by exposing HA devices to Google Home over Matter.</p>
+        <ol class="steps">
+          <li>In Home Assistant, create a <strong>long-lived access token</strong> (Profile → Security), and name it e.g. “Matter Hub”. Never share it.</li>
+          <li>Start the hub. Type the secrets with <code>read -s</code> so they never land in your shell history:
+            <div class="codewrap"><pre><code>read -s HAMH_TOKEN
+read -s HAMH_PASS
+docker run -d --name matter-hub --restart unless-stopped --network host -v ~/hamh-data:/data -e TZ=Asia/Tokyo -e HAMH_HOME_ASSISTANT_URL=http://localhost:8123/ -e HAMH_HOME_ASSISTANT_ACCESS_TOKEN=$HAMH_TOKEN -e HAMH_HTTP_PORT=8482 -e HAMH_HTTP_AUTH_USERNAME=admin -e HAMH_HTTP_AUTH_PASSWORD=$HAMH_PASS ghcr.io/riddix/home-assistant-matter-hub:latest</code></pre><button class="copybtn" type="button">Copy</button></div>
+            <p>Environment variable names and the <code>/data</code> volume above are as documented in the project README — check the <a href="https://riddix.github.io/home-assistant-matter-hub/getting-started/installation">installation docs</a> for the current names before you run it, as they can evolve.</p>
+          </li>
+          <li>Open <code>http://192.168.1.50:8482</code> (your PC’s LAN address), log in, and create a bridge named <strong>“Google Home”</strong> with an include rule of <strong>domain = climate</strong> (air conditioners only) and <strong>Auto Force Sync ON</strong>.</li>
+          <li>In the Google Home app: <strong>Add device → Matter-enabled device</strong>, and scan the QR code shown in the hub UI.</li>
+          <li>Try it: “OK Google, turn on Living AC”, or ask for a temperature. Google Home has no device groups — organise multi-AC control with <strong>rooms</strong> and <strong>Household routines</strong> instead.</li>
+        </ol>
+        <div class="callout warn"><span class="ct">Two traps we hit</span>
+          <p>Without the HTTP auth variables, the hub refuses remote access with “Configure HTTP authentication to access HAMH remotely” — set them from the start. And if the token is stale or wrong, the container crash-loops with “Invalid authentication credentials” in <code>docker logs matter-hub</code> — create a fresh token.</p>
+        </div>
+
+        <h2 class="sec" id="en-autostart">10. Autostart only at home</h2>
+        <div class="callout warn"><span class="ct">The trap first</span>
+          <p>WSL shuts its Linux VM down about <strong>60 seconds after the last session detaches</strong> — even with systemd, even though your containers have restart policies. Setting <code>vmIdleTimeout=-1</code> in <code>.wslconfig</code> was <strong>ignored</strong> on our PC. The only reliable keep-alive is an <em>attached session</em>. The script below is built around that fact.</p>
+        </div>
+        <p>Save this as <code>C:\Users\&lt;you&gt;\Start-HA-AtHome.ps1</code>, replacing <code>YourHomeWiFi</code> with your home SSID:</p>
+        <div class="codewrap"><pre><code># Start-HA-AtHome.ps1
+# At logon: if this PC is on the home Wi-Fi, start WSL Ubuntu in the
+# background and KEEP it awake. systemd inside Ubuntu starts Docker,
+# and the Home Assistant + Matter Hub containers restart themselves
+# (both use --restart unless-stopped).
+#
+# Why the sleep: WSL shuts its Linux machine down ~60 seconds after
+# the last session detaches. A hidden 'sleep infinity' session stays
+# attached, so Ubuntu - and HA - stay up.
+
+$homeSsid = 'YourHomeWiFi'
+
+# Wi-Fi can take a few seconds to connect after logon: try for ~60 s.
+for ($i = 0; $i -lt 12; $i++) {
+    $line = (netsh wlan show interfaces) | Where-Object { $_ -match '^\s*SSID\s*:' }
+    if ($line) {
+        $ssid = ($line -split ':', 2)[1].Trim()
+        if ($ssid -eq $homeSsid) {
+            # Boot Ubuntu and hold it open with a hidden sleep session.
+            Start-Process wsl -ArgumentList '-d Ubuntu -e sleep infinity' -WindowStyle Hidden
+            exit 0
+        }
+    }
+    Start-Sleep -Seconds 5
+}
+# Not on the home Wi-Fi: do nothing.</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <p>Register it as a logon task (PowerShell):</p>
+        <div class="codewrap"><pre><code>$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Users\&lt;you&gt;\Start-HA-AtHome.ps1"
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName "Start HA at home" -Action $action -Trigger $trigger -Settings $settings</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <p><strong>Result:</strong> log on at home and HA is up in about 2–3 minutes, no terminal touched. Log on anywhere else and nothing starts. If the PC is your 24/7 host, also set Windows sleep on AC power to <strong>Never</strong>, and leave it plugged in with the lid open.</p>
+
+        <h2 class="sec" id="en-buttons">11. Start / Stop desktop buttons</h2>
+        <p>Two batch files on the desktop give you manual control. No passwords are stored anywhere: Docker is driven as root via <code>wsl -u root</code>, which WSL allows for the PC’s owner.</p>
+        <h3>Start-HA.bat</h3>
+        <div class="codewrap"><pre><code>@echo off
+REM Start Home Assistant + Matter Hub (Docker inside WSL Ubuntu)
+REM First line boots Ubuntu AND holds it awake with a hidden sleep
+REM session - without it, WSL idle-shuts-down ~60 s after detaching.
+powershell -WindowStyle Hidden -Command "Start-Process wsl -ArgumentList '-d Ubuntu -e sleep infinity' -WindowStyle Hidden"
+timeout /t 10 /nobreak &gt;nul
+wsl -d Ubuntu -u root -e systemctl start docker
+wsl -d Ubuntu -u root -e docker start homeassistant matter-hub
+wsl -d Ubuntu -u root -e docker ps
+pause</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <h3>Stop-HA.bat</h3>
+        <div class="codewrap"><pre><code>@echo off
+REM Stop Home Assistant + Matter Hub, then shut Ubuntu down completely
+wsl -d Ubuntu -u root -e docker stop homeassistant matter-hub
+wsl --terminate Ubuntu
+wsl -l -v
+pause</code></pre><button class="copybtn" type="button">Copy</button></div>
+        <p>Notes: the containers stop cleanly first (which protects HA’s database), then Ubuntu terminates and hands its RAM back. Check the state any time with <code>wsl -l -v</code> — <strong>Running</strong> = on, <strong>Stopped</strong> = off. Clicking Start when everything is already running just adds a harmless extra sleep session; Stop clears them all.</p>
+
+        <h2 class="sec" id="en-remote">12. Remote access</h2>
+        <p>Install <a href="https://tailscale.com/">Tailscale</a> on the PC and your phone. In the Home Assistant Companion app, set the <strong>Internal URL</strong> to your LAN address (<code>http://192.168.1.50:8123</code>) and the <strong>Home Assistant URL</strong> to the PC’s Tailscale address (<code>http://100.x.x.x:8123</code>). The app then picks the right one automatically.</p>
+        <div class="callout warn"><span class="ct">Do not port-forward</span>
+          <p>Never forward port 8123 (or any HA port) from your router to the internet. Tailscale gives you remote access without opening your home to the world.</p>
+        </div>
+
+        <h2 class="sec" id="en-gotchas">13. Gotchas</h2>
+        <table>
+          <tr><th style="width:38%">Symptom</th><th>Fix</th></tr>
+          <tr><td><code>docker pull</code> from ghcr.io resets over IPv6</td><td>Pin IPv4 in Ubuntu’s <code>/etc/hosts</code>: <code>140.82.113.34 ghcr.io</code> and <code>185.199.108.154 pkg-containers.githubusercontent.com</code>. WSL regenerates <code>/etc/hosts</code> on restart, so the pin lasts one session.</td></tr>
+          <tr><td><code>.wslconfig</code> settings seem ignored; lines glued together</td><td>Appending with <code>Add-Content</code> to a file with no trailing newline glues lines (<code>networkingMode=mirroredvmIdleTimeout=-1</code>). Rewrite the file cleanly with <code>Set-Content</code>.</td></tr>
+          <tr><td>A command “ran itself” while pasting</td><td>Pasting into PowerShell carries the Enter key — the paste executes immediately. Paste into an editor first if you want to review.</td></tr>
+          <tr><td>PC cannot open its own LAN address</td><td>Hairpin quirk — use <code>localhost</code> on the PC, the LAN address on other devices.</td></tr>
+          <tr><td>PC tests at ~20 Mbps with jittery pings</td><td>Check your Wi-Fi band. Our PC had landed on 2.4 GHz; forcing <strong>5 GHz Only</strong> in the adapter’s advanced properties (Band) took it to ~194 Mbps. Remember to set it back to <strong>Auto</strong> before travelling — 2.4-only networks exist.</td></tr>
+          <tr><td>Backups</td><td>Stop the HA container before copying the config folder, and keep a copy off the PC.</td></tr>
+        </table>
+
+        <h2 class="sec" id="en-security">14. Security checklist</h2>
+        <ul class="checklist">
+          <li>Tokens are secrets: enter them with <code>read -s</code>, never paste them into chats or screenshots.</li>
+          <li>Matter Hub HTTP authentication is ON (username + password set from the start).</li>
+          <li>No port forwarding — remote access via Tailscale only.</li>
+          <li>Keep Windows, Ubuntu, Docker images and Home Assistant updated.</li>
+          <li>The autostart script only runs on your home SSID — anywhere else, nothing starts.</li>
+        </ul>
+        <footer>
+          <p>Built and proven in December 2026 on a real home setup. Project credits: <a href="https://www.home-assistant.io/">Home Assistant</a>, <a href="https://github.com/riddix/home-assistant-matter-hub">RiDDiX/home-assistant-matter-hub</a>, <a href="https://github.com/sayurin/hems_echonet_lite">sayurin/hems_echonet_lite</a>. Found a trap we missed? That’s the spirit of this page — every gotcha above cost us real time.</p>
+        </footer>
+      </main>
+    </div>
+    </div>
+
+    <!-- ================= 日本語 ================= -->
+    <div class="lang-ja">
+    <div class="layout">
+      <nav class="toc" aria-label="目次">
+        <h2>目次</h2>
+        <ol>
+          <li><a href="#ja-overview">概要</a></li>
+          <li><a href="#ja-prereq">前提条件</a></li>
+          <li><a href="#ja-notdesktop">Docker Desktopを使わない理由</a></li>
+          <li><a href="#ja-wsl">WSL Ubuntu＋ミラーネットワーク</a></li>
+          <li><a href="#ja-docker">Ubuntu内のDocker Engine</a></li>
+          <li><a href="#ja-ha">Home Assistantコンテナ</a></li>
+          <li><a href="#ja-firewall">Windowsファイアウォール設定</a></li>
+          <li><a href="#ja-echonet">HAでECHONET Lite</a></li>
+          <li><a href="#ja-matter">Matter Hub → Google Home</a></li>
+          <li><a href="#ja-autostart">自宅でのみ自動起動</a></li>
+          <li><a href="#ja-buttons">開始／停止ボタン</a></li>
+          <li><a href="#ja-remote">リモートアクセス</a></li>
+          <li><a href="#ja-gotchas">ハマりどころ</a></li>
+          <li><a href="#ja-security">セキュリティチェックリスト</a></li>
+        </ol>
+      </nav>
+      <main>
+        <h1>Windows PCでHome Assistant ― WSL＋Docker、ECHONET LiteとMatter Hub</h1>
+        <p class="byline">実際に動作している環境をもとにした実践ガイドです（2026年12月に構築・検証済み）。Surface Pro 6（RAM 8 GB）でテストしましたが、Windows 11 PCであれば動作するはずです。 · 東京の実際の家から書いています。</p>
+
+        <h2 class="sec" id="ja-overview">1. 概要</h2>
+        <p class="lede">このガイドでは、手持ちのWindows PCでHome Assistantを動かします。Raspberry PiもHome Assistant OSも不要です。さらに、Windowsでは特に難しい2つのこと――日本の<strong>ECHONET Lite（エコーネットライト）</strong>機器の接続と、クラウド連携が終了したエアコンの<strong>Google Home音声操作</strong>の復活――を実現します。</p>
+        <div class="arch">
+          Windows 11 PC<br>
+          &nbsp;&nbsp;└─ <b>WSL2 Ubuntu</b>（ミラーネットワーク、systemd）<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <b>Docker Engine</b><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ <b>Home Assistant</b>コンテナ ― <code>--network host</code><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <b>Matter Hub</b>コンテナ ― <code>--network host</code>
+        </div>
+        <p>完成すると、こうなります：</p>
+        <ul>
+          <li><strong>ECHONET Lite機器がHome Assistantに接続</strong> ― パナソニックのエオリア（エアコン）とリンナイの給湯器・床暖房システムが、LAN上で自動検出されます。</li>
+          <li><strong>音声操作が復活</strong> ― 同じエアコンをMatter経由でGoogle Homeに公開し、「OK Google、リビングのエアコンをつけて」が再び使えます。</li>
+          <li><strong>自宅でのみ自動起動</strong> ― 自宅のWi-Fiに接続した状態でWindowsにログオンするとHAが自動で起動し、それ以外の場所では起動しません。</li>
+          <li><strong>デスクトップの開始／停止ボタン</strong>で手動操作もできます。</li>
+        </ul>
+        <div class="callout ok"><span class="ct">正直なところ</span>
+          <p>24時間稼働の常設ホストとしては、専用のミニPCのほうが今も快適です。消費電力が小さく、持ち歩くこともありません。この構成は「すでにあるPCを活かす」優れた暫定案・サブ環境として位置づけてください。実際、この環境もそうして生まれました。</p>
+        </div>
+
+        <h2 class="sec" id="ja-prereq">2. 前提条件</h2>
+        <ul>
+          <li>Windows 11 PC（管理者権限が必要です）</li>
+          <li>同じLAN上にあるECHONET Lite対応機器（例：パナソニック エオリア、リンナイの給湯器）</li>
+          <li>任意：Google Homeスピーカー（Matter Hubによる音声操作用）</li>
+          <li>任意：<a href="https://tailscale.com/">Tailscale</a>アカウント（安全なリモートアクセス用）</li>
+        </ul>
+
+        <h2 class="sec" id="ja-notdesktop">3. Docker Desktopを使わない理由</h2>
+        <p>最初に試したくなるのはDocker Desktopですが、ECHONET Liteについては<strong>行き止まりだと実証済み</strong>です。私たちもこの壁にぶつかりました：</p>
+        <ul>
+          <li>コンテナはDesktop内部のNATの後ろで動くため、LAN上では送信元アドレスが <code>192.168.65.3</code> のようになり、実機器からは返信できません。</li>
+          <li>Docker Desktopは<strong>WSLのミラーネットワークを無視</strong>します。通常の解決策が効きません。</li>
+          <li>UDP 3610番ポートを公開しても、検出も返信も直りません。</li>
+        </ul>
+        <p>ECHONET Liteには、コンテナが<em>本当にLAN上にいる</em>ことが必要です。検出はマルチキャストで、機器はあなたの実アドレスへUDPで返信します。動くレシピは<strong>「WSL Ubuntu内にDocker Engine＋ミラーネットワーク＋<code>--network host</code>」</strong>です。このガイドの残りは、それを構築します。</p>
+
+        <h2 class="sec" id="ja-wsl">4. WSL Ubuntu＋ミラーネットワーク</h2>
+        <ol class="steps">
+          <li>Microsoft StoreからUbuntuをインストールするか、PowerShellで次を実行します：
+            <div class="codewrap"><pre><code>wsl --install -d Ubuntu</code></pre><button class="copybtn" type="button">コピー</button></div>
+          </li>
+          <li>Ubuntu内でsystemdを有効化します。<code>/etc/wsl.conf</code> を編集し、次の内容にします：
+            <div class="codewrap"><pre><code>[boot]
+systemd=true</code></pre><button class="copybtn" type="button">コピー</button></div>
+            <p>systemdがあることで、Ubuntuの起動時にDockerサービスが自動で立ち上がります。</p>
+          </li>
+          <li><code>C:\Users\&lt;you&gt;\.wslconfig</code> を作成し、内容を正確に次のとおりにします：
+            <div class="codewrap"><pre><code>[wsl2]
+networkingMode=mirrored</code></pre><button class="copybtn" type="button">コピー</button></div>
+          </li>
+          <li>適用します（WSLが完全に終了し、次回起動時に反映されます）：
+            <div class="codewrap"><pre><code>wsl --shutdown</code></pre><button class="copybtn" type="button">コピー</button></div>
+          </li>
+        </ol>
+        <p><strong>ミラーモードが重要な理由：</strong>UbuntuがNATの後ろに隠れるのではなく、PCのLAN上の同一性とIPアドレスを共有するようになります。これこそECHONET Lite、Matter、mDNSが必要とするものであり、Docker Desktopでは得られない部分です。</p>
+
+        <h2 class="sec" id="ja-docker">5. Ubuntu内のDocker Engine</h2>
+        <p>Ubuntu内にDocker Engine（Desktopではありません）を、Docker公式の簡易スクリプトでインストールします：</p>
+        <div class="codewrap"><pre><code>curl -fsSL https://get.docker.com | sudo sh</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <p>サービスが有効化されているか確認します（Ubuntuと一緒に起動するために必要です）：</p>
+        <div class="codewrap"><pre><code>systemctl is-enabled docker</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <p>結果が <code>enabled</code> でなければなりません。任意ですが便利な設定として、通常ユーザーでも <code>sudo</code> なしでDockerを使えるようにし、Ubuntuにログインし直します：</p>
+        <div class="codewrap"><pre><code>sudo usermod -aG docker $USER</code></pre><button class="copybtn" type="button">コピー</button></div>
+
+        <h2 class="sec" id="ja-ha">6. Home Assistantコンテナ</h2>
+        <div class="codewrap"><pre><code>docker run -d --name homeassistant --restart unless-stopped --network host -e TZ=Asia/Tokyo -v ~/homeassistant:/config homeassistant/home-assistant:stable</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <ul>
+          <li>PC本体では <code>http://localhost:8123</code> を開きます。</li>
+          <li>スマートフォンからは、次のセクションのファイアウォール設定を行ったうえで、<code>http://192.168.1.50:8123</code>（<em>ご自身の</em>PCのLANアドレス）を開きます。</li>
+        </ul>
+        <div class="callout warn"><span class="ct">ヘアピンの癖</span>
+          <p>PCから自分のLANアドレスを開けないことがよくあります。これは正常な動作です（NATヘアピニング）。PCでは <code>localhost</code>、スマートフォンではLANアドレスを使ってください。問題でないものをデバッグしないようにしましょう。</p>
+        </div>
+
+        <h2 class="sec" id="ja-firewall">7. Windows Hyper-Vファイアウォール設定</h2>
+        <p>WSL2のミラーネットワークでも、WindowsのHyper-Vファイアウォールの内側にあります。許可ルールを明示しないと、LAN上のスマートフォンからHome Assistantに届かず、Matter／mDNSも壊れます。<strong>管理者PowerShell</strong>で次を実行してください。WSL2のVMCreatorIdは <code>{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}</code> です。</p>
+        <div class="codewrap"><pre><code>New-NetFirewallHyperVRule -DisplayName "HA-TCP-8123" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol TCP -LocalPorts 8123 -Action Allow
+New-NetFirewallHyperVRule -DisplayName "HAMH-TCP-8482" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol TCP -LocalPorts 8482 -Action Allow
+New-NetFirewallHyperVRule -DisplayName "MDNS-UDP-5353" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol UDP -LocalPorts 5353 -Action Allow
+New-NetFirewallHyperVRule -DisplayName "Matter-TCP-5540" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol TCP -LocalPorts 5540 -Action Allow
+New-NetFirewallHyperVRule -DisplayName "Matter-UDP-5540" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol UDP -LocalPorts 5540 -Action Allow
+New-NetFirewallHyperVRule -DisplayName "ECHONET-UDP-3610" -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Direction Inbound -Protocol UDP -LocalPorts 3610 -Action Allow</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <table>
+          <tr><th>ポート</th><th>プロトコル</th><th>用途</th></tr>
+          <tr><td>8123</td><td>TCP</td><td>Home Assistant</td></tr>
+          <tr><td>8482</td><td>TCP</td><td>Matter HubのWeb UI</td></tr>
+          <tr><td>5353</td><td>UDP</td><td>mDNS（検出）</td></tr>
+          <tr><td>5540</td><td>TCP + UDP</td><td>Matter</td></tr>
+          <tr><td>3610</td><td>UDP</td><td>ECHONET Liteの返信</td></tr>
+        </table>
+
+        <h2 class="sec" id="ja-echonet">8. Home AssistantでECHONET Lite</h2>
+        <p>sayurinさんの<strong>「HEMS Echonet Lite」</strong>統合（<a href="https://github.com/sayurin/hems_echonet_lite">github.com/sayurin/hems_echonet_lite</a>）をインストールします。最近のHAでは内蔵マーケットプレイスに表示され、古いバージョンではHACS経由です。統合を追加して自動検出を実行すると、エオリアのエアコンとリンナイのシステム（給湯器、床暖房スイッチ、ガス／水道メーター）が見つかります。</p>
+        <div class="callout warn"><span class="ct">2つの注意</span>
+          <p>ECHONET統合を2つ同時に動かしてはいけません。同じUDPポートを取り合い、両方ともおかしくなります。一方、ご家庭のHEMSコントローラーは心配不要です。ECHONET Liteは設計上マルチコントローラー対応で、HAと共存できます。</p>
+        </div>
+
+        <h2 class="sec" id="ja-matter">9. Matter Hub → Google Home音声操作</h2>
+        <p>パナソニックはエオリアのGoogle Home連携を終了しました。<a href="https://github.com/riddix/home-assistant-matter-hub">Home Assistant Matter Hub</a>（現在メンテナンスされているRiDDiXフォーク）は、HAの機器をMatter経由でGoogle Homeに公開し、音声操作を取り戻します。</p>
+        <ol class="steps">
+          <li>Home Assistantで<strong>長期アクセストークン</strong>を作成します（プロフィール → セキュリティ）。名前は例えば「Matter Hub」とします。決して共有しないでください。</li>
+          <li>ハブを起動します。秘密情報は <code>read -s</code> で入力し、シェル履歴に残らないようにします：
+            <div class="codewrap"><pre><code>read -s HAMH_TOKEN
+read -s HAMH_PASS
+docker run -d --name matter-hub --restart unless-stopped --network host -v ~/hamh-data:/data -e TZ=Asia/Tokyo -e HAMH_HOME_ASSISTANT_URL=http://localhost:8123/ -e HAMH_HOME_ASSISTANT_ACCESS_TOKEN=$HAMH_TOKEN -e HAMH_HTTP_PORT=8482 -e HAMH_HTTP_AUTH_USERNAME=admin -e HAMH_HTTP_AUTH_PASSWORD=$HAMH_PASS ghcr.io/riddix/home-assistant-matter-hub:latest</code></pre><button class="copybtn" type="button">コピー</button></div>
+            <p>上記の環境変数名と <code>/data</code> ボリュームはプロジェクトのREADMEに基づきます。名前は変わることがあるため、実行前に<a href="https://riddix.github.io/home-assistant-matter-hub/getting-started/installation">インストールドキュメント</a>で最新の名前を確認してください。</p>
+          </li>
+          <li><code>http://192.168.1.50:8482</code>（ご自身のPCのLANアドレス）を開いてログインし、<strong>「Google Home」</strong>という名前のブリッジを作成します。包含ルールは <strong>domain = climate</strong>（エアコンのみ）、<strong>Auto Force SyncはON</strong>にします。</li>
+          <li>Google Homeアプリで<strong>デバイスを追加 → Matter対応デバイス</strong>を選び、ハブのUIに表示されるQRコードをスキャンします。</li>
+          <li>試してみましょう：「OK Google、リビングのエアコンをつけて」、または温度の指定です。Google Homeにはデバイスグループがないため、複数台のエアコンの操作は<strong>部屋</strong>と<strong>家庭用ルーティン</strong>で整理してください。</li>
+        </ol>
+        <div class="callout warn"><span class="ct">実際にハマった2つの罠</span>
+          <p>HTTP認証の変数がないと、ハブは「Configure HTTP authentication to access HAMH remotely」と表示してリモートアクセスを拒否します。最初から設定してください。また、トークンが古い・間違っていると、コンテナが <code>docker logs matter-hub</code> に「Invalid authentication credentials」を出して再起動を繰り返します。その場合は新しいトークンを作成してください。</p>
+        </div>
+
+        <h2 class="sec" id="ja-autostart">10. 自宅でのみ自動起動</h2>
+        <div class="callout warn"><span class="ct">まず罠から</span>
+          <p>WSLは、最後のセッションが切断されてから約<strong>60秒</strong>でLinux VMを終了します。systemdがあっても、コンテナに再起動ポリシーがあっても同じです。<code>.wslconfig</code> の <code>vmIdleTimeout=-1</code> は、私たちのPCでは<strong>無視されました</strong>。確実に生かし続ける方法は<em>接続中のセッション</em>だけです。下のスクリプトはこの事実を前提に作られています。</p>
+        </div>
+        <p>次の内容を <code>C:\Users\&lt;you&gt;\Start-HA-AtHome.ps1</code> として保存し、<code>YourHomeWiFi</code> を自宅のSSIDに置き換えてください：</p>
+        <div class="codewrap"><pre><code># Start-HA-AtHome.ps1
+# At logon: if this PC is on the home Wi-Fi, start WSL Ubuntu in the
+# background and KEEP it awake. systemd inside Ubuntu starts Docker,
+# and the Home Assistant + Matter Hub containers restart themselves
+# (both use --restart unless-stopped).
+#
+# Why the sleep: WSL shuts its Linux machine down ~60 seconds after
+# the last session detaches. A hidden 'sleep infinity' session stays
+# attached, so Ubuntu - and HA - stay up.
+
+$homeSsid = 'YourHomeWiFi'
+
+# Wi-Fi can take a few seconds to connect after logon: try for ~60 s.
+for ($i = 0; $i -lt 12; $i++) {
+    $line = (netsh wlan show interfaces) | Where-Object { $_ -match '^\s*SSID\s*:' }
+    if ($line) {
+        $ssid = ($line -split ':', 2)[1].Trim()
+        if ($ssid -eq $homeSsid) {
+            # Boot Ubuntu and hold it open with a hidden sleep session.
+            Start-Process wsl -ArgumentList '-d Ubuntu -e sleep infinity' -WindowStyle Hidden
+            exit 0
+        }
+    }
+    Start-Sleep -Seconds 5
+}
+# Not on the home Wi-Fi: do nothing.</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <p>ログオンタスクとして登録します（PowerShell）：</p>
+        <div class="codewrap"><pre><code>$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Users\&lt;you&gt;\Start-HA-AtHome.ps1"
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName "Start HA at home" -Action $action -Trigger $trigger -Settings $settings</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <p><strong>結果：</strong>自宅でログオンすれば、ターミナルに触れなくても約2〜3分でHAが起動します。それ以外の場所でログオンしても何も起動しません。PCを24時間ホストにする場合は、AC電源時のWindowsのスリープを<strong>なし</strong>に設定し、電源に接続したまま蓋を開けておいてください。</p>
+
+        <h2 class="sec" id="ja-buttons">11. 開始／停止ボタン</h2>
+        <p>デスクトップに置いた2つのバッチファイルで手動操作ができます。パスワードはどこにも保存されません。Dockerは <code>wsl -u root</code> 経由でrootとして操作しますが、これはPCの所有者に対してWSLが許可している方法です。</p>
+        <h3>Start-HA.bat</h3>
+        <div class="codewrap"><pre><code>@echo off
+REM Start Home Assistant + Matter Hub (Docker inside WSL Ubuntu)
+REM First line boots Ubuntu AND holds it awake with a hidden sleep
+REM session - without it, WSL idle-shuts-down ~60 s after detaching.
+powershell -WindowStyle Hidden -Command "Start-Process wsl -ArgumentList '-d Ubuntu -e sleep infinity' -WindowStyle Hidden"
+timeout /t 10 /nobreak &gt;nul
+wsl -d Ubuntu -u root -e systemctl start docker
+wsl -d Ubuntu -u root -e docker start homeassistant matter-hub
+wsl -d Ubuntu -u root -e docker ps
+pause</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <h3>Stop-HA.bat</h3>
+        <div class="codewrap"><pre><code>@echo off
+REM Stop Home Assistant + Matter Hub, then shut Ubuntu down completely
+wsl -d Ubuntu -u root -e docker stop homeassistant matter-hub
+wsl --terminate Ubuntu
+wsl -l -v
+pause</code></pre><button class="copybtn" type="button">コピー</button></div>
+        <p>補足：まずコンテナを正常に停止し（HAのデータベースを守ります）、その後Ubuntuを終了してメモリを返します。状態はいつでも <code>wsl -l -v</code> で確認できます。<strong>Running</strong>＝起動中、<strong>Stopped</strong>＝停止中です。すでに起動しているときにStartを押しても、無害なsleepセッションが1つ増えるだけです。Stopですべて消えます。</p>
+
+        <h2 class="sec" id="ja-remote">12. リモートアクセス</h2>
+        <p>PCとスマートフォンに<a href="https://tailscale.com/">Tailscale</a>をインストールします。Home Assistantコンパニオンアプリで、<strong>内部URL</strong>にLANアドレス（<code>http://192.168.1.50:8123</code>）、<strong>Home Assistant URL</strong>にPCのTailscaleアドレス（<code>http://100.x.x.x:8123</code>）を設定します。あとはアプリが自動で使い分けます。</p>
+        <div class="callout warn"><span class="ct">ポートフォワーディング禁止</span>
+          <p>ルーターからインターネットへ8123番ポート（その他のHAポートも）を転送してはいけません。Tailscaleなら、自宅を世界に晒すことなくリモートアクセスできます。</p>
+        </div>
+
+        <h2 class="sec" id="ja-gotchas">13. ハマりどころ</h2>
+        <table>
+          <tr><th style="width:38%">症状</th><th>対処</th></tr>
+          <tr><td>ghcr.ioからの <code>docker pull</code> がIPv6でリセットされる</td><td>Ubuntuの <code>/etc/hosts</code> にIPv4を固定します：<code>140.82.113.34 ghcr.io</code> と <code>185.199.108.154 pkg-containers.githubusercontent.com</code>。WSLは再起動時に <code>/etc/hosts</code> を再生成するため、この固定は1セッション限りです。</td></tr>
+          <tr><td><code>.wslconfig</code> の設定が効かない／行がくっついている</td><td>末尾に改行のないファイルへ <code>Add-Content</code> で追記すると、行が連結します（<code>networkingMode=mirroredvmIdleTimeout=-1</code>）。<code>Set-Content</code> でファイルごと書き直してください。</td></tr>
+          <tr><td>貼り付けたコマンドが「勝手に」実行された</td><td>PowerShellへの貼り付けにはEnterが含まれ、即座に実行されます。確認したい場合は先にエディタへ貼ってください。</td></tr>
+          <tr><td>PCから自分のLANアドレスが開けない</td><td>ヘアピンの癖です。PCでは <code>localhost</code>、他の機器ではLANアドレスを使ってください。</td></tr>
+          <tr><td>PCの速度が約20 Mbpsでpingが不安定</td><td>Wi-Fiの帯域を確認してください。私たちのPCは2.4 GHzにつながっていました。アダプターの詳細設定（Band）で<strong>5 GHz Only</strong>に強制すると約194 Mbpsになりました。旅行前には<strong>Auto</strong>に戻すのを忘れずに。2.4 GHzのみのネットワークも存在します。</td></tr>
+          <tr><td>バックアップ</td><td>設定フォルダをコピーする前にHAコンテナを停止し、コピーはPCの外にも保管してください。</td></tr>
+        </table>
+
+        <h2 class="sec" id="ja-security">14. セキュリティチェックリスト</h2>
+        <ul class="checklist">
+          <li>トークンは秘密情報です。<code>read -s</code> で入力し、チャットやスクリーンショットに貼らないでください。</li>
+          <li>Matter HubのHTTP認証はON（ユーザー名＋パスワードを最初から設定）。</li>
+          <li>ポートフォワーディングはなし。リモートアクセスはTailscaleのみ。</li>
+          <li>Windows、Ubuntu、Dockerイメージ、Home Assistantを最新の状態に保つ。</li>
+          <li>自動起動スクリプトは自宅のSSIDでのみ動作します。それ以外では何も起動しません。</li>
+        </ul>
+        <footer>
+          <p>2026年12月、実際の家庭環境で構築・検証しました。プロジェクトクレジット：<a href="https://www.home-assistant.io/">Home Assistant</a>、<a href="https://github.com/riddix/home-assistant-matter-hub">RiDDiX/home-assistant-matter-hub</a>、<a href="https://github.com/sayurin/hems_echonet_lite">sayurin/hems_echonet_lite</a>。ここに載っていない罠を見つけたら、それがこのページの精神です。上記のハマりどころは、すべて実際に時間を溶かしたものばかりです。</p>
+        </footer>
+      </main>
+    </div>
+    </div>
+
+    <!-- Share row is injected here by script.js (X / LINE / copy link) -->
+    <div style="max-width:1180px;margin:0 auto;padding:0 1rem 3rem">
+      <div data-share-row></div>
+      <a class="back-home" href="./"><span class="lang-en">← Back to Home Energy in Tokyo</span><span class="lang-ja">← トップページへ戻る</span></a>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      // Copy buttons on code blocks (language comes from body[data-lang]).
+      document.querySelectorAll('.copybtn').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var code = btn.parentElement.querySelector('pre code');
+          var text = code ? code.innerText : '';
+          function done(){
+            var old = btn.textContent;
+            btn.textContent = document.body.getAttribute('data-lang') === 'ja' ? 'コピーしました' : 'Copied';
+            setTimeout(function(){ btn.textContent = old; }, 1600);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch(e) {}
+            document.body.removeChild(ta); done();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
