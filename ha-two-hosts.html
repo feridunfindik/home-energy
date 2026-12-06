@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<!--
+  Post: Two homes for Home Assistant — a tiny Linux board, then a Windows PC.
+  English in .lang-en, Japanese in .lang-ja; shared style.css + script.js.
+  Privacy: no addresses, network names, IPs, tokens or family details.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two homes for Home Assistant — Linxdot board and Windows PC | Home Energy in Tokyo</title>
+  <meta name="description" content="Home Assistant first on a Linxdot LD-1001 board, then on a Windows PC with WSL and Docker: what worked, what hung, and what we learned about ECHONET Lite hosts.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./">⚡ Home Energy in Tokyo</a>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-set-lang="en" class="active">EN</button>
+        <button type="button" data-set-lang="ja">日本語</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="post">
+      <p class="date">2026-12-06</p>
+
+      <div class="lang-en">
+        <h1>Two homes for Home Assistant: a tiny Linux board, then a Windows PC</h1>
+        <p>
+          Our Home Assistant has already lived in two places. First on a
+          <strong>Linxdot LD-1001</strong> — a small Rockchip board (2 GB RAM, 32 GB eMMC)
+          that originally mined Helium. Then, after the board died, on an older
+          <strong>Windows PC</strong> we already owned. Both worked. Only one survived.
+          This post is the honest comparison, because the host you choose decides
+          whether your smart home is a hobby or infrastructure.
+        </p>
+
+        <h2>Act 1: the Linxdot board (November 2026)</h2>
+        <p>
+          The appeal was obvious: a silent, low-power board that could run 24/7
+          for a few watts. We reflashed it with Debian, installed Docker, and ran
+          Home Assistant plus a Matter Hub bridge. And it genuinely worked:
+        </p>
+        <ul>
+          <li>Four Panasonic Eolia air conditioners appeared over <strong>ECHONET Lite</strong>, fully local.</li>
+          <li>The Matter Hub exposed those ACs to Google Home, restoring voice control the vendor app had dropped.</li>
+          <li>Energy dashboards, floor-heating switches and cost tracking all ran on the little board.</li>
+        </ul>
+        <p>
+          Then came the hangs. Seven of them in two days. Home Assistant and SSH
+          froze together, the journal simply stopped, and only a power cycle
+          brought it back — usually on the second start. We ruled out the obvious
+          suspects one by one: not memory exhaustion, not voice commands, not the
+          network. The USB host turned out to be dead in that image, so no USB
+          storage or swap was possible. There was no real-time clock, so a power
+          cut booted the board months into the past and broke TLS until we added
+          a clock-sync service. On 26 November it entered a restart loop before
+          Linux even loaded, and never recovered.
+        </p>
+        <p>
+          Verdict: the software recipe was right, the hardware was worn out.
+          A 2 GB board with tired eMMC is a fine experiment and a bad foundation.
+          The one thing that saved us: a config backup taken the day before it died.
+        </p>
+
+        <h2>Act 2: the Windows PC (December 2026)</h2>
+        <p>
+          The replacement was already on the desk: an older Surface Pro with
+          8 GB RAM. The winning recipe is <strong>WSL2 Ubuntu + Docker Engine
+          inside Ubuntu + Home Assistant with host networking</strong> and WSL
+          mirrored networking. Three traps matter for Japanese homes:
+        </p>
+        <ul>
+          <li><strong>Not Docker Desktop.</strong> Its containers sit on a private network and cannot hear ECHONET Lite's UDP multicast — your air conditioners simply never appear. Docker Engine inside WSL with mirrored networking fixes this.</li>
+          <li><strong>WSL idle shutdown.</strong> Ubuntu's VM stops about a minute after the last session closes, config option or not. A hidden keep-alive session is the reliable fix.</li>
+          <li><strong>Firewall rules.</strong> Windows/Hyper-V needs explicit inbound rules for Home Assistant, Matter and ECHONET ports before phones on the LAN can reach anything.</li>
+        </ul>
+        <p>
+          On top of that we rebuilt the Matter Hub, paired the four ACs to Google
+          Home again, and added an autostart that only launches Home Assistant
+          when the PC is on the home Wi-Fi — so travelling with the PC doesn't
+          start a second, confused copy of the house. Wake-up and bedtime heating
+          automations now run from it every day.
+        </p>
+
+        <h2>Side by side</h2>
+        <table class="compare">
+          <tr><th></th><th>Linxdot LD-1001</th><th>Windows PC (WSL)</th></tr>
+          <tr><td>Power</td><td>A few watts, silent</td><td>More, but the PC was already on</td></tr>
+          <tr><td>RAM / storage</td><td>2 GB / 32 GB eMMC (worn)</td><td>8 GB / 256 GB SSD</td></tr>
+          <tr><td>ECHONET Lite</td><td>Worked</td><td>Works (mirrored networking)</td></tr>
+          <tr><td>USB Zigbee dongle</td><td>USB host dead</td><td>Possible but fragile in WSL</td></tr>
+          <tr><td>Reliability</td><td>7 hangs, then died</td><td>Stable so far</td></tr>
+          <tr><td>Cost</td><td>Cheap board</td><td>¥0 — already owned</td></tr>
+        </table>
+
+        <h2>What we'd tell the next person</h2>
+        <ul>
+          <li>Back up the Home Assistant config off-device the same day anything material changes. It is the difference between an afternoon and a rebuild.</li>
+          <li>For ECHONET Lite, host networking is not optional. Test discovery of one air conditioner before building dashboards.</li>
+          <li>A repurposed mining board is a great teacher and a risky landlord. If the house depends on it, use hardware with headroom.</li>
+          <li>The Windows PC is an interim host. A small dedicated mini PC is still the plan — but "interim" that works beats "perfect" that hasn't arrived.</li>
+        </ul>
+        <p>
+          The full step-by-step Windows guide (English/Japanese) is being prepared
+          for this site. The solar, battery and V2H installation it will monitor
+          starts this month — follow the install diary on the homepage.
+        </p>
+      </div>
+
+      <div class="lang-ja">
+        <h1>Home Assistantの2つの住まい：小さなLinuxボード、そしてWindows PC</h1>
+        <p>
+          我が家のHome Assistantは、すでに2か所に住みました。最初は
+          <strong>Linxdot LD-1001</strong> — もともとHeliumマイニング用の
+          小さなRockchipボード（メモリ2GB、eMMC 32GB）。そしてボードが壊れた後は、
+          手持ちの古い<strong>Windows PC</strong>へ。どちらも動きました。
+          生き残ったのは片方だけです。ホスト選びが、スマートホームを
+          「趣味」にするか「インフラ」にするかを決めるので、正直に比較します。
+        </p>
+
+        <h2>第1幕：Linxdotボード（2026年11月）</h2>
+        <p>
+          魅力は明らかでした。数ワットで24時間動く、静かなボード。
+          Debianを書き込み、Dockerを入れ、Home AssistantとMatter Hubを
+          動かしました。そして本当に動いたのです。
+        </p>
+        <ul>
+          <li>パナソニック エオリア4台が<strong>ECHONET Lite</strong>で完全ローカルに登場。</li>
+          <li>Matter Hub経由でGoogle Homeにエアコンを公開し、メーカーが終了した音声操作が復活。</li>
+          <li>エネルギーダッシュボード、床暖房スイッチ、料金追跡まで小さなボードで稼働。</li>
+        </ul>
+        <p>
+          そしてフリーズが始まりました。2日で7回。Home AssistantとSSHが
+          同時に止まり、ログは途切れ、電源を入れ直すしかありませんでした。
+          原因候補を一つずつ潰しました。メモリ不足でも、音声コマンドでも、
+          ネットワークでもない。USBホストはそのイメージでは死んでいて、
+          USBストレージもスワップも使えない。リアルタイムクロックが無いため、
+          停電後は数か月過去の日付で起動してTLSが壊れ、時刻同期サービスで
+          対処しました。11月26日、Linuxが起動する前に再起動ループに入り、
+          二度と戻りませんでした。
+        </p>
+        <p>
+          結論：ソフトウェアのレシピは正しく、ハードウェアが寿命でした。
+          疲れたeMMCの2GBボードは、実験には良くても土台には向きません。
+          救われたのは、壊れる前日に取っていた設定バックアップです。
+        </p>
+
+        <h2>第2幕：Windows PC（2026年12月）</h2>
+        <p>
+          代替機はすでに机の上にありました。メモリ8GBの古いSurface Pro。
+          勝ちレシピは<strong>WSL2 Ubuntu + Ubuntu内のDocker Engine +
+          ホストネットワークのHome Assistant</strong>、そしてWSLの
+          ミラーネットワークです。日本の家で重要な罠が3つあります。
+        </p>
+        <ul>
+          <li><strong>Docker Desktopはダメ。</strong>コンテナがプライベートネットワークに閉じ、ECHONET LiteのUDPマルチキャストが聞こえません。エアコンが永遠に現れないのです。ミラーネットワークのWSL内Docker Engineで解決します。</li>
+          <li><strong>WSLのアイドル停止。</strong>最後のセッションを閉じて約1分でUbuntuのVMが止まります。設定オプションも効きません。隠れたキープアライブセッションが確実な対処です。</li>
+          <li><strong>ファイアウォール。</strong>Home Assistant、Matter、ECHONETのポートに明示的な受信ルールを作らないと、LAN内のスマホから届きません。</li>
+        </ul>
+        <p>
+          その上にMatter Hubを再構築し、エアコン4台をGoogle Homeに
+          再ペアリング。自宅Wi-FiにいるときだけHome Assistantを起動する
+          自動起動も追加しました。PCを持ち出しても、混乱した「もう一つの家」が
+          起動することはありません。起床・就寝の暖房自動化も毎日ここから動いています。
+        </p>
+
+        <h2>比較</h2>
+        <table class="compare">
+          <tr><th></th><th>Linxdot LD-1001</th><th>Windows PC（WSL）</th></tr>
+          <tr><td>消費電力</td><td>数ワット、静か</td><td>多め。ただしPCは元々稼働中</td></tr>
+          <tr><td>メモリ / ストレージ</td><td>2GB / 32GB eMMC（摩耗）</td><td>8GB / 256GB SSD</td></tr>
+          <tr><td>ECHONET Lite</td><td>動作</td><td>動作（ミラーネットワーク）</td></tr>
+          <tr><td>USB Zigbeeドングル</td><td>USBホスト死亡</td><td>可能だがWSLでは脆い</td></tr>
+          <tr><td>信頼性</td><td>フリーズ7回、その後故障</td><td>今のところ安定</td></tr>
+          <tr><td>コスト</td><td>安いボード</td><td>¥0（手持ち）</td></tr>
+        </table>
+
+        <h2>次の人へ伝えたいこと</h2>
+        <ul>
+          <li>重要な変更をした日は、その日のうちに設定を外部へバックアップ。半日で済むか、作り直しになるかの分かれ目です。</li>
+          <li>ECHONET Liteにはホストネットワークが必須。ダッシュボードを作る前に、エアコン1台の検出をテストしましょう。</li>
+          <li>マイニングボードの再利用は良い先生ですが、リスクのある大家です。家が依存するなら、余裕のあるハードウェアを。</li>
+          <li>Windows PCは暫定ホストで、小型ミニPCが本命のまま。でも「動く暫定」は「届いていない完璧」に勝ちます。</li>
+        </ul>
+        <p>
+          Windows版の完全な手順ガイド（英語・日本語）はこのサイト向けに準備中です。
+          監視対象の太陽光・蓄電池・V2H工事は今月から。トップページの工事日誌をどうぞ。
+        </p>
+      </div>
+
+      <a class="back-link" href="./">← <span class="lang-en">Back to homepage</span><span class="lang-ja">トップへ戻る</span></a>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        <span class="lang-en">energy.feridun.info — a Tokyo home's energy notebook. Monthly totals only; nothing live, nothing personal.</span>
+        <span class="lang-ja">energy.feridun.info — 東京の家のエネルギーノート。月次集計のみ、リアルタイム情報や個人情報はありません。</span>
+      </p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

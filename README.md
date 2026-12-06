@@ -5,8 +5,9 @@ Built 6 Dec 2026. Files are plain HTML/CSS/JS, commented, no framework —
 open `index.html` in a browser to preview.
 
 ## Files
-- `index.html` — homepage, single file (CSS + language-toggle JS inline,
-  commented; split into style.css/script.js when more pages are added)
+- `index.html` — homepage (English + Japanese toggle)
+- `ha-two-hosts.html` — post: Linxdot board vs Windows PC as HA host (6 Dec 2026)
+- `style.css` / `script.js` — shared styling and language toggle
 - `CNAME` — GitHub Pages custom-domain file (`energy.feridun.info`)
 
 ## Decisions still open

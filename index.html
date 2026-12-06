@@ -6,8 +6,7 @@
   solar, battery, V2H, air conditioners and Home Assistant.
 
   How this file is organised:
-  - Single-file draft: CSS in <style>, language toggle in <script> at the end.
-  Split into style.css/script.js when more pages are added.
+  - Shared style.css + script.js (language toggle) across all pages.
   - English text is in <div class="lang-en">, Japanese in <div class="lang-ja">.
     The toggle button simply shows one and hides the other.
   - Privacy rules for everything published here:
@@ -20,113 +19,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home Energy in Tokyo — solar, battery, V2H, Home Assistant</title>
   <meta name="description" content="One Tokyo home's energy system: rooftop solar, home battery, vehicle-to-home, ECHONET Lite air conditioners and Home Assistant. Guides, install diary and monthly numbers.">
-  <style>
-/* energy.feridun.info — draft styles
-   Plain CSS, no framework: easy to read, easy to change.
-   Colours are defined once as variables below. */
-
-:root {
-  --bg: #fffaf2;          /* warm paper */
-  --surface: #ffffff;
-  --text: #26221c;
-  --muted: #6f675a;
-  --accent: #e07b1f;      /* solar orange */
-  --accent-dark: #b35f12;
-  --border: #eadfce;
-  --radius: 14px;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN",
-               "Noto Sans JP", sans-serif;
-  line-height: 1.65;
-}
-
-.wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-
-/* Language visibility: body[data-lang] decides which spans/divs show.
-   Default (no attribute yet) shows English. */
-body[data-lang="ja"] .lang-en { display: none; }
-body:not([data-lang="ja"]) .lang-ja { display: none; }
-
-/* Header */
-.site-header {
-  position: sticky; top: 0;
-  background: rgba(255, 250, 242, 0.92);
-  backdrop-filter: blur(6px);
-  border-bottom: 1px solid var(--border);
-}
-.header-row {
-  display: flex; align-items: center; gap: 18px;
-  padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap;
-}
-.brand { font-weight: 700; color: var(--text); text-decoration: none; }
-.main-nav { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; }
-.main-nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
-.main-nav a:hover { color: var(--accent-dark); }
-
-.lang-toggle { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
-.lang-toggle button {
-  border: 0; background: transparent; padding: 5px 12px;
-  cursor: pointer; font: inherit; font-size: 0.9rem; color: var(--muted);
-}
-.lang-toggle button.active { background: var(--accent); color: #fff; }
-
-/* Hero */
-.hero { padding: 56px 0 8px; }
-.hero h1 { font-size: clamp(1.8rem, 4.5vw, 2.7rem); line-height: 1.25; margin: 0 0 16px; }
-.hero p { font-size: 1.08rem; max-width: 44em; }
-.draft-note {
-  display: inline-block; margin-top: 10px; padding: 6px 14px;
-  background: #fdf0dd; border: 1px dashed var(--accent);
-  border-radius: 999px; font-size: 0.92rem;
-}
-
-section { padding: 34px 0 6px; }
-h2 { font-size: 1.45rem; margin: 0 0 18px; }
-h3 { margin: 0 0 8px; font-size: 1.05rem; }
-p { margin: 0 0 10px; }
-
-/* Cards */
-.cards {
-  display: grid; gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
-.card, .feature {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-}
-.card p, .feature p { color: var(--muted); margin: 0; }
-.feature { border-left: 5px solid var(--accent); }
-.feature .coming { margin-top: 12px; color: var(--accent-dark); font-weight: 600; }
-
-/* Install diary timeline */
-.timeline { list-style: none; margin: 0; padding: 0; }
-.timeline li {
-  display: flex; gap: 18px; padding: 14px 0;
-  border-bottom: 1px solid var(--border);
-}
-.timeline time {
-  flex: 0 0 74px; font-weight: 700; color: var(--accent-dark);
-}
-.timeline p { color: var(--muted); margin: 2px 0 0; }
-
-/* Footer */
-.site-footer {
-  margin-top: 56px; padding: 26px 0 40px;
-  border-top: 1px solid var(--border); color: var(--muted);
-  font-size: 0.92rem;
-}
-.byline { font-style: italic; }
-
-</style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -234,8 +127,12 @@ p { margin: 0 0 10px; }
           Matter Hub、自宅にいるときだけ起動する自動起動まで。実際にハマった罠も含めて書きました。
         </p>
         <p class="coming">
-          <span class="lang-en">Full guide in English and Japanese — publishing soon.</span>
-          <span class="lang-ja">英語・日本語の完全版ガイド — 近日公開。</span>
+          <span class="lang-en">Full guide in English and Japanese — publishing soon.
+            Meanwhile, read <a href="ha-two-hosts.html">Two homes for Home Assistant:
+            a tiny Linux board, then a Windows PC</a>.</span>
+          <span class="lang-ja">英語・日本語の完全版ガイド — 近日公開。
+            その前に、<a href="ha-two-hosts.html">Home Assistantの2つの住まい：
+            小さなLinuxボード、そしてWindows PC</a>をどうぞ。</span>
         </p>
       </article>
     </section>
@@ -331,35 +228,6 @@ p { margin: 0 0 10px; }
     </div>
   </footer>
 
-  <script>
-// energy.feridun.info — language toggle
-// Clicking EN / 日本語 sets body[data-lang]; style.css shows the matching
-// .lang-en / .lang-ja elements. The choice is remembered in localStorage.
-
-(function () {
-  var buttons = document.querySelectorAll("[data-set-lang]");
-
-  function setLang(lang) {
-    document.body.setAttribute("data-lang", lang);
-    document.documentElement.lang = lang;
-    buttons.forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-set-lang") === lang);
-    });
-    try { localStorage.setItem("energy-site-lang", lang); } catch (e) { /* private mode */ }
-  }
-
-  buttons.forEach(function (b) {
-    b.addEventListener("click", function () {
-      setLang(b.getAttribute("data-set-lang"));
-    });
-  });
-
-  // Restore previous choice; default to Japanese for ja browsers, else English.
-  var saved = null;
-  try { saved = localStorage.getItem("energy-site-lang"); } catch (e) { /* ignore */ }
-  setLang(saved || (navigator.language && navigator.language.startsWith("ja") ? "ja" : "en"));
-})();
-
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
