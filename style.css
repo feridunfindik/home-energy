@@ -137,3 +137,18 @@ table.compare th { background: #fdf0dd; }
 .share-btn:hover { opacity: 0.85; }
 /* Homepage variant: sits at the end of <main>, above the footer. */
 .share-row-home { margin-bottom: 8px; }
+
+/* Install diary photos: two-column grid, one column on narrow screens.
+   Captions carry .lang-en / .lang-ja spans like the rest of the site. */
+.diary-photos {
+  display: grid; gap: 14px; margin: 16px 0 6px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.diary-photos figure { margin: 0; }
+.diary-photos img {
+  width: 100%; height: auto; display: block;
+  border-radius: var(--radius); border: 1px solid var(--border);
+}
+.diary-photos figcaption {
+  color: var(--muted); font-size: 0.9rem; margin-top: 6px; line-height: 1.5;
+}

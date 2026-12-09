@@ -16,6 +16,9 @@ framework, no tracking — open `index.html` in a browser to preview.
 - `ha-two-hosts.html` — post: Linxdot board vs Windows PC as HA host
 - `economics.html` — post: system cost, subsidies, payback estimate
 - `outlander.html` — post: why a plug-in hybrid
+- `progress.html` — install diary: dated photo log of the December 2026
+  build, system figures included (photos in `images/progress/`,
+  scrubbed before publishing: no EXIF metadata, license plates blurred)
 - `style.css` / `script.js` — shared styling, language toggle
   (choice remembered; Japanese browser defaults to Japanese) and the
   X / LINE / copy-link share row (articles, guide and homepage)
