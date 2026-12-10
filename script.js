@@ -110,3 +110,14 @@
     }
   });
 })();
+
+/* Cloudflare Web Analytics — privacy-friendly visitor counts.
+   No cookies, no individual tracking; just page views and referrers.
+   Added 2026-12-11. The token is a public site identifier. */
+(function () {
+  var s = document.createElement("script");
+  s.type = "module";
+  s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  s.setAttribute("data-cf-beacon", '{"token": "94ae435b99a3494d9098b91609c40f2a"}');
+  document.body.appendChild(s);
+})();
